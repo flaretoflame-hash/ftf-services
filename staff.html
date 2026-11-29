@@ -839,6 +839,16 @@ const STATUS_HI = {
   'Cancelled': 'रद्द', 'No Show': 'नहीं आया'
 };
 
+// Opens WhatsApp with the feedback link typed in. Nothing is sent until the person taps send.
+// The Worker gives the phone number only to reception and owner, and only for a completed booking.
+const FEEDBACK_LINK = 'https://flaretoflame-hash.github.io/ftf-services/#feedback';
+function feedbackBtn(a) {
+  if (!/^\d{10}$/.test(a.clientPhone || '')) return '';
+  const first = String(a.clientName || '').trim().split(/\s+/)[0] || '';
+  const text = 'Hi ' + first + ', thank you for visiting Flare to Flame. Please share your feedback: ' + FEEDBACK_LINK;
+  return '<a class="rec-btn" style="display:inline-block;text-decoration:none;" target="_blank" rel="noopener" href="https://wa.me/91' + a.clientPhone + '?text=' + esc(encodeURIComponent(text)) + '">फ़ीडबैक भेजें</a>';
+}
+
 async function loadSchedule(role) {
   const token = sessionStorage.getItem('ftf_token');
   const list = $('schedList');
@@ -852,6 +862,10 @@ async function loadSchedule(role) {
       return;
     }
     const canEdit = (role === 'Receptionist');
+    const ask = document.createElement('div');
+    ask.className = 'alert-line soft';
+    ask.textContent = 'हर बाल सर्विस से पहले पूछें: पिछले 6 महीने में कलर, ब्लीच या स्मूदनिंग? आज सिर पर कोई कट या घाव?';
+    list.appendChild(ask);
     data.appointments.forEach(a => {
       const row = document.createElement('div');
       row.className = 'sched-row';
@@ -867,7 +881,8 @@ async function loadSchedule(role) {
           '<div class="sched-time">' + esc(timeTxt) + '</div>' +
           '<div class="sched-client">' + esc(a.clientName) + '</div>' +
           '<div class="sched-dur">' + esc(a.duration || 0) + ' मिनट</div>' +
-          billBtn + recBtns +
+          (a.cardAlert ? '<div class="alert-line">क्लाइंट कार्ड में हाँ: ' + esc(a.cardAlert) + '। शुरू करने से पहले सीनियर को बुलाएँ।</div>' : '') +
+          billBtn + recBtns + feedbackBtn(a) +
         '</div>' +
         '<span class="badge' + (canEdit ? ' tap' : '') + '" data-s="' + esc(a.status) + '" data-id="' + esc(a.appointmentId) + '">' +
           esc(STATUS_HI[a.status] || a.status) +
@@ -1003,7 +1018,7 @@ async function loadVisitContext() {
     const cs = c.consult || {};
     $('vrAllergy').textContent = cs.allergies ? 'एलर्जी: ' + cs.allergies + (cs.patchTest ? ' · पैच टेस्ट हो चुका' : '') : '';
     $('vrAllergy').classList.toggle('hidden', !cs.allergies);
-    $('vrConsultTxt').textContent = cs.date ? 'कंसल्टेशन 6 महीने से पुराना है।' : 'कंसल्टेशन अभी नहीं भरा।';
+    $('vrConsultTxt').textContent = 'कंसल्टेशन अभी नहीं भरा।';
     $('vrConsultBar').classList.toggle('hidden', !cs.needed);
     fillFromService();
     setMsg('vrMsg', '');

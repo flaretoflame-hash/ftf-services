@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Today's Card | Flare to Flame</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FAF7F2;color:#2B2420;font-family:Jost,sans-serif;font-size:16px;padding:24px 16px}
+main{max-width:440px;margin:0 auto}
+h1{font-family:'Cormorant Garamond',serif;font-size:30px;text-align:center}
+p.sub{text-align:center;color:#7a6f66;margin:4px 0 20px}
+label.f{display:block;font-size:14px;margin:12px 0 6px}
+input[type=text],input[type=tel],textarea{width:100%;padding:12px;border:1px solid #d9cdb8;border-radius:10px;font:inherit;background:#fff;color:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:8px;border:1px solid #d9cdb8;border-radius:10px;background:#fff;padding:10px 18px}
+.pill input,.consent input{width:18px;height:18px;accent-color:#C9A84C}
+fieldset{border:0;margin-top:16px}
+legend{margin-bottom:8px}
+h2{font-family:'Cormorant Garamond',serif;font-size:21px;margin-top:22px}
+.consent{display:flex;gap:10px;margin:18px 0;font-size:14px}
+button{width:100%;padding:14px;border:0;border-radius:999px;background:#C9A84C;color:#2B2420;font:500 16px Jost,sans-serif}
+button:disabled{opacity:.5}
+#msg{color:#a12626;text-align:center;min-height:22px;margin:10px 0}
+.hidden{display:none}
+#done{text-align:center;margin-top:30px}
+#done a{display:inline-block;margin-top:20px;color:#7a6f66;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Flare to Flame</h1>
+<p class="sub">Today's card. You fill it once.</p>
+
+<form id="card" novalidate>
+  <label class="f" for="name">Name</label>
+  <input type="text" id="name" maxlength="60" autocomplete="name">
+  <label class="f" for="phone">Mobile number</label>
+  <input type="tel" id="phone" maxlength="15" inputmode="numeric" autocomplete="tel">
+
+  <fieldset><legend>Service today</legend><div class="row">
+    <label class="pill"><input type="checkbox" id="hair"> Hair</label>
+    <label class="pill"><input type="checkbox" id="skin"> Skin</label>
+  </div></fieldset>
+
+  <div id="questions"></div>
+
+  <label class="f" for="notes">Anything else we should know?</label>
+  <textarea id="notes" rows="2" maxlength="300"></textarea>
+
+  <label class="consent"><input type="checkbox" id="consent"><span>I agree to Flare to Flame saving this for my safety. <a href="privacy.html">Privacy</a></span></label>
+  <div id="msg" role="alert"></div>
+  <button type="submit" id="send">Save my card</button>
+</form>
+
+<div id="done" class="hidden">
+  <h2>Thank you</h2>
+  <p>Your card is with us. If anything changes, please tell our team.</p>
+  <a href="#" id="another">Fill a card for another person</a>
+</div>
+</main>
+<script>
+var API = 'https://ftf-airtable.flaretoflame.workers.dev';
+var Q = [
+  ['allergy', 'Any allergy?', false],
+  ['productTrouble', 'Has any salon product troubled you before?', false],
+  ['hairChemical', 'Colour, bleach or smoothening in the last 6 months?', true],
+  ['colourReaction', 'Ever reacted to hair colour or black henna?', true],
+  ['scalpSore', 'Any cut or sore on your scalp today?', true]
+];
+function $(id) { return document.getElementById(id); }
+var box = $('questions');
+Q.forEach(function (q) {
+  var f = document.createElement('fieldset');
+  f.id = 'q-' + q[0];
+  if (q[2]) f.className = 'hidden';
+  var l = document.createElement('legend'); l.textContent = q[1]; f.appendChild(l);
+  var row = document.createElement('div'); row.className = 'row';
+  ['Yes', 'No'].forEach(function (v) {
+    var p = document.createElement('label'); p.className = 'pill';
+    var r = document.createElement('input'); r.type = 'radio'; r.name = q[0]; r.value = v;
+    p.appendChild(r); p.appendChild(document.createTextNode(v)); row.appendChild(p);
+  });
+  f.appendChild(row); box.appendChild(f);
+});
+$('hair').addEventListener('change', function () {
+  Q.forEach(function (q) { if (q[2]) $('q-' + q[0]).classList.toggle('hidden', !$('hair').checked); });
+});
+function showDone(on) { $('card').classList.toggle('hidden', on); $('done').classList.toggle('hidden', !on); }
+try { if (localStorage.getItem('ftf_card_done') === '1') showDone(true); } catch (e) {}
+$('another').addEventListener('click', function (e) {
+  e.preventDefault();
+  try { localStorage.removeItem('ftf_card_done'); } catch (x) {}
+  location.reload();
+});
+$('card').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var msg = $('msg'), hair = $('hair').checked, skin = $('skin').checked;
+  var name = $('name').value.trim(), phone = $('phone').value.replace(/[^0-9]/g, '').slice(-10);
+  var answers = {}, missing = false;
+  Q.forEach(function (q) {
+    if (q[2] && !hair) return;
+    var c = document.querySelector('input[name="' + q[0] + '"]:checked');
+    if (c) answers[q[0]] = c.value; else missing = true;
+  });
+  msg.textContent = '';
+  if (!name || !/^[6-9][0-9]{9}$/.test(phone)) { msg.textContent = 'Enter your name and 10 digit mobile number.'; return; }
+  if (!hair && !skin) { msg.textContent = 'Choose Hair or Skin.'; return; }
+  if (missing) { msg.textContent = 'Please answer every question.'; return; }
+  if (!$('consent').checked) { msg.textContent = 'Please tick the consent box.'; return; }
+  $('send').disabled = true;
+  fetch(API + '/client-card', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: name, phone: phone, hair: hair, skin: skin, answers: answers, notes: $('notes').value, consent: true }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d && d.ok) { try { localStorage.setItem('ftf_card_done', '1'); } catch (x) {} showDone(true); return; }
+      msg.textContent = (d && typeof d.error === 'string') ? d.error : 'Could not save. Please tell our team.';
+      $('send').disabled = false;
+    })
+    .catch(function () { msg.textContent = 'No connection. Please try again.'; $('send').disabled = false; });
+});
+</script>
+</body>
+</html>

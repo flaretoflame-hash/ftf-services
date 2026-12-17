@@ -794,8 +794,10 @@ async function loadTeam() {
 
 /* status list */
 async function loadStatus() {
+  const token = sessionStorage.getItem('ftf_token');
+  if (!token) return; // staff status needs a login (17 Dec 2026)
   try {
-    const r = await fetch(API + '/staff-status');
+    const r = await fetch(API + '/staff-status?sessionToken=' + encodeURIComponent(token));
     const data = await r.json();
     const list = $('statusList');
     list.innerHTML = '';

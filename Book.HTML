@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  // Take the private booking key out of the address bar before any analytics script reads it.
+  if (location.hash.indexOf('#manage=') === 0) {
+    window.FTF_MANAGE = location.hash.slice(8);
+    history.replaceState(null, '', location.pathname);
+  }
+</script>
 <meta charset="utf-8">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1TEYHEVEXD"></script>
@@ -231,6 +238,19 @@
     </div>
   </div>
 
+  <!-- CHANGE / CANCEL (opened from the private link) -->
+  <div class="panel" id="pManage">
+    <div class="label">Your booking</div>
+    <div class="summary" id="mInfo">Loading…</div>
+    <div id="mActions" style="display:none;">
+      <div class="field"><label>New date</label><input type="date" id="mDate"></div>
+      <div class="field"><label>New time</label><input type="time" id="mTime"></div>
+      <button class="cta" id="mMove">Change time</button>
+      <button class="cta ghost" id="mCancel" style="margin-top:10px;">Cancel booking</button>
+    </div>
+    <div class="result" id="mResult"></div>
+  </div>
+
   <!-- DONE -->
   <div class="panel" id="pDone">
     <div class="done-wrap">
@@ -275,7 +295,8 @@ function setStep(n){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function goStep(n){ setStep(n); }
-function totalDuration(){ return state.selectedServices.reduce((s,x)=>s+(x.duration||0),0); }
+// 30 is a stand-in until service durations are filled (same as the server).
+function totalDuration(){ return state.selectedServices.reduce((s,x)=>s+(x.duration||30),0); }
 
 /* ---------- STEP 1: load + pick services ---------- */
 async function loadServices(){
@@ -394,7 +415,7 @@ async function checkSlot(){
       document.getElementById('toDetails').disabled = false;
     } else {
       state.checked = false;
-      showResult(res,'bad','<b>'+state.staffName+'</b> is already booked around that time. Please pick another slot.');
+      showResult(res,'bad', data.error || ('<b>'+state.staffName+'</b> is already booked around that time. Please pick another slot.'));
       document.getElementById('toDetails').disabled = true;
     }
   }catch(e){
@@ -419,7 +440,7 @@ function renderSummary(){
     '<div class="s-row"><span>Specialist</span><span>'+(state.staffName||'')+'</span></div>'+
     '<div class="s-row"><span>Date</span><span>'+d+'</span></div>'+
     '<div class="s-row"><span>Time</span><span>'+fmtTime(t)+'</span></div>'+
-    '<div class="s-row"><span>Duration</span><span>'+totalDuration()+' min</span></div>';
+    (state.selectedServices.every(s=>s.duration) ? '<div class="s-row"><span>Duration</span><span>'+totalDuration()+' min</span></div>' : '');
 }
 async function confirmBooking(){
   const res = document.getElementById('confirmResult');
@@ -445,6 +466,16 @@ async function confirmBooking(){
       document.getElementById('doneMsg').innerHTML =
         'Your appointment with <b>'+state.staffName+'</b> is confirmed for '+
         document.getElementById('dateIn').value+' at '+fmtTime(t)+'.<br>Reference: '+data.appointmentId;
+      if (data.manageCode) {
+        const link = location.origin + location.pathname + '#manage=' + data.manageCode;
+        const copy = document.createElement('button');
+        copy.className = 'cta ghost'; copy.style.marginTop = '14px';
+        copy.textContent = 'Copy my change / cancel link';
+        copy.onclick = ()=> navigator.clipboard.writeText(link)
+          .then(()=>{ copy.textContent = 'Copied. Save it somewhere safe.'; })
+          .catch(()=>{ prompt('Copy and save this link', link); });
+        document.getElementById('doneMsg').after(copy);
+      }
       for(let i=1;i<=4;i++) document.getElementById('p'+i).classList.remove('show');
       document.getElementById('pDone').classList.add('show');
       document.getElementById('waBar').style.display='none';
@@ -476,7 +507,55 @@ document.getElementById('confirmBtn').onclick = confirmBooking;
 // min date = today
 document.getElementById('dateIn').min = new Date().toISOString().slice(0,10);
 
-loadServices();
+/* ---------- change / cancel ---------- */
+async function manageCall(path, extra){
+  const r = await fetch(WORKER_URL + path, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(Object.assign({ code: window.FTF_MANAGE }, extra || {}))
+  });
+  return r.json();
+}
+async function loadManage(){
+  const info = document.getElementById('mInfo');
+  const acts = document.getElementById('mActions');
+  acts.style.display = 'none';
+  try{
+    const d = await manageCall('/my-booking');
+    if (!d.ok){ info.textContent = d.error; return; }
+    info.textContent = new Date(d.startISO).toLocaleString('en-IN', {dateStyle:'medium', timeStyle:'short'}) + ' · ' + d.status;
+    if (d.canChange) acts.style.display = 'block';
+  }catch(e){ info.textContent = 'Could not load. Please WhatsApp us.'; }
+}
+async function manageAction(path, extra, doneText){
+  const res = document.getElementById('mResult');
+  const btns = [document.getElementById('mMove'), document.getElementById('mCancel')];
+  btns.forEach(b=>b.disabled=true);
+  try{
+    const d = await manageCall(path, extra);
+    if (d.ok){ showResult(res,'ok',doneText); await loadManage(); }
+    else showResult(res,'bad',d.error);
+  }catch(e){ showResult(res,'bad','Could not update. Please WhatsApp us.'); }
+  btns.forEach(b=>b.disabled=false);
+}
+function startManage(){
+  ['p1','p2','p3','p4'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  document.querySelector('.steps').style.display = 'none';
+  document.getElementById('pManage').classList.add('show');
+  document.getElementById('mDate').min = new Date().toISOString().slice(0,10);
+  document.getElementById('mMove').onclick = ()=>{
+    const d = document.getElementById('mDate').value, t = document.getElementById('mTime').value;
+    if (!d || !t){ showResult(document.getElementById('mResult'),'bad','Please pick both a date and a time.'); return; }
+    manageAction('/reschedule-booking', { startISO: new Date(d+'T'+t).toISOString(), timeSlot: t }, 'Your time is changed.');
+  };
+  const c = document.getElementById('mCancel');
+  c.onclick = ()=>{
+    if (c.dataset.sure !== '1'){ c.dataset.sure = '1'; c.textContent = 'Tap again to cancel'; return; }
+    manageAction('/cancel-booking', {}, 'Your booking is cancelled.');
+  };
+  loadManage();
+}
+
+if (window.FTF_MANAGE) startManage(); else loadServices();
 </script>
 </body>
 </html>

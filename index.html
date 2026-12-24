@@ -1193,10 +1193,10 @@ function closeFeedback() {
 
 async function loadStaffOptions() {
   try {
-    var res = await fetch(WORKER_URL + '/staff');
+    var res = await fetch(WORKER_URL + '/team');
     var data = await res.json();
     var sel = document.getElementById('fbStaff');
-    (data.staff || []).forEach(function(st){
+    (data.team || []).forEach(function(st){
       if (!st.name || st.name === 'Staff') return;
       var o = document.createElement('option');
       o.value = st.id; o.textContent = st.name;

@@ -321,7 +321,7 @@ function renderServices(){
     html += '<div class="group-title">'+cat+'</div>';
     groups[cat].forEach(s=>{
       const sel = state.selectedServices.some(x=>x.id===s.id);
-      const meta = s.duration ? (s.duration+' min') : 'Duration on request';
+      const meta = (s.price ? '₹'+s.price+' · ' : '') + (s.duration ? (s.duration+' min') : 'Duration on request');
       html += '<div class="item'+(sel?' sel':'')+'" data-id="'+s.id+'">'+
                 '<div><div class="item-name">'+s.name+'</div><div class="item-meta">'+meta+'</div></div>'+
                 '<div class="tick">'+(sel?'\u2713':'')+'</div>'+

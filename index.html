@@ -805,6 +805,7 @@ function mapRecords(all) {
       id: i, category: cm.key, img: cm.img, imgPos: cm.imgPos,
       overlayLight: cm.overlayLight, cat: cm.cat, catColor: cm.catColor,
       name: name, short: short, full: desc,
+      price: Number(f['Price']) || 0,
       brand: brand + (tier ? ' · ' + tier : ''),
       story: sub || catKey,
       waText: 'Hi%21%20I%27d%20like%20to%20book%3A%20' + waName
@@ -814,10 +815,21 @@ function mapRecords(all) {
 
 async function loadFromAirtable() {
   try {
-    var res = await fetch(WORKER_URL);
-    if (!res.ok) throw new Error('Worker ' + res.status);
-    var data = await res.json();
-    var all = data.records || [];
+    /* The active list (with approved prices) is the base. The raw list only adds card text. */
+    var out = await Promise.all([fetch(WORKER_URL + '/booking-services'), fetch(WORKER_URL)]);
+    if (!out[0].ok) throw new Error('Worker ' + out[0].status);
+    var live = (await out[0].json()).services || [];
+    var raw = out[1].ok ? ((await out[1].json()).records || []) : [];
+    var extra = {};
+    raw.forEach(function(r){ extra[r.id] = r.fields || {}; });
+    var all = live.map(function(s){
+      var f = Object.assign({}, extra[s.id] || {});
+      f['Service Name'] = s.name;
+      f['Category'] = s.category;
+      f['Subcategory'] = s.subcategory;
+      f['Price'] = s.price;
+      return { id: s.id, fields: f };
+    });
     SERVICES = mapRecords(all);
     renderCatBoxes();
     startHeroTicker('all');
@@ -1028,6 +1040,7 @@ function buildCard(s, i) {
     + '<div class="card-text">'
     + '<div class="card-cat" style="color:' + cc + ';opacity:0.75;text-shadow:0 1px 3px rgba(8,5,2,0.55)">' + s.cat.toUpperCase() + '</div>'
     + '<div class="card-name" style="color:' + nameTxt + ';text-shadow:0 1px 3px rgba(8,5,2,0.55)">' + s.name + '</div>'
+    + (s.price ? '<div class="card-price" style="color:#FAF7F2;font-weight:600;text-shadow:0 1px 3px rgba(8,5,2,0.55)">₹' + s.price + '</div>' : '')
     + '<div class="card-divider" style="background:' + cc + ';opacity:0.5"></div>'
     + '<div class="card-short" style="color:' + shortTxt + '">' + s.short + '</div>'
     + '<div class="card-full" style="color:' + fullTxt + ';border-top-color:' + cc + '33">' + s.full + '</div>'

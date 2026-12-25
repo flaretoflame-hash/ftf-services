@@ -1388,6 +1388,15 @@ buildCard=function(s,i){var x=o(s,i),d=D[s.category];return d?x.replace('class="
 function clean(t){if(!t)return t;return (t.match(/[^.!?]+[.!?]*\s*/g)||[t]).map(function(x){if(!/\bbook/i.test(x))return x;var d=x.indexOf('—');return d>0&&!/\bbook/i.test(x.slice(0,d))?x.slice(0,d).trim()+'. ':'';}).join('').trim();}
 var bc=buildCard;
 buildCard=function(s,i){var n=Object.assign({},s);['line','full','desc','short'].forEach(function(k){if(typeof n[k]==='string')n[k]=clean(n[k]);});return bc(n,i);};
+var os=openSub;
+openSub=function(sub){os(sub);
+ var w=document.querySelector('#stageCards .catjump-wrap'),r=document.getElementById('subChips');
+ if(!r){r=document.createElement('div');r.id='subChips';r.style.cssText='width:100%;max-width:640px;display:flex;flex-wrap:wrap;gap:7px;margin:0 auto 14px;';w.parentNode.insertBefore(r,w.nextSibling);}
+ r.innerHTML='';
+ var key=CAT_MAP[activeCat].key;
+ if(currentSubs.length>1)currentSubs.forEach(function(g){var n=SERVICES.filter(function(s){return s.category===key&&(s.story||'General')===g;}).length;var b=document.createElement('div');b.className='catjump-btn'+(g===activeSub?' active':'');b.textContent=g+' ('+n+')';b.onclick=function(){openSub(g);};r.appendChild(b);});
+ document.querySelector('#stageCards .sub-nav').style.display='none';
+};
 var oc=openCat;
 openCat=function(n){oc(n);openSub(currentSubs[0]||'General');};
 goToSubs=function(){openSub(currentSubs[0]||'General');};

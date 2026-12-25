@@ -522,7 +522,7 @@ async function loadManage(){
   try{
     const d = await manageCall('/my-booking');
     if (!d.ok){ info.textContent = d.error; return; }
-    info.textContent = new Date(d.startISO).toLocaleString('en-IN', {dateStyle:'medium', timeStyle:'short'}) + ' · ' + d.status;
+    info.textContent = new Date(d.startISO).toLocaleString('en-IN', {dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Kolkata'}) + ' · ' + d.status;
     if (d.canChange) acts.style.display = 'block';
   }catch(e){ info.textContent = 'Could not load. Please WhatsApp us.'; }
 }

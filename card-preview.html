@@ -1376,21 +1376,8 @@ loadOffers();
   window.addEventListener('load', function () { try { if (location.hash === '#feedback') openFeedback(); } catch (e) {} });
 </script>
 <style>
-.card,.card-inner{min-height:240px;}
-.card-text{gap:8px;padding:20px 20px 62px 14px;}
-.card-cat{font-size:13px!important;}
-.card-name{font-size:30px!important;}
-.card-price{font-size:22px!important;font-weight:700!important;}
-.card-run{font-size:19px!important;font-style:normal!important;font-weight:700!important;}
-.card-full{font-size:15px!important;}
-.card-brand{font-size:12px!important;opacity:1!important;}
-.card-expand{font-size:12px!important;}
-.story-label{font-size:13px!important;font-style:normal!important;color:#fff!important;background:rgba(0,0,0,.68)!important;}
-.book-btn{font-size:13px!important;font-weight:700!important;color:#1a1204!important;}
-.card-overlay{background:transparent!important;}
-.card.deep .card-cat,.card.deep .card-name,.card.deep .card-price,.card.deep .card-run,.card.deep .card-full,.card.deep .card-brand,.card.deep .card-expand{color:var(--d)!important;opacity:1!important;text-shadow:none!important;}
-.card:not(.deep) .card-cat,.card:not(.deep) .card-run,.card:not(.deep) .card-brand,.card:not(.deep) .card-expand{color:#fff!important;opacity:1!important;}
-.card:not(.deep) .card-overlay{background:linear-gradient(to left,rgba(8,20,36,.55) 30%,transparent 78%)!important;}
+.card.deep .card-overlay{background:transparent!important;}
+.card.deep .card-cat,.card.deep .card-name,.card.deep .card-price,.card.deep .card-run,.card.deep .card-run *,.card.deep .card-full,.card.deep .card-brand,.card.deep .card-expand{color:var(--d)!important;opacity:1!important;text-shadow:none!important;}
 </style><script>
 (function(){var D={hair:'#1c0236',skin:'#2b1102',makeup:'#3b0016',nails:'#012422',waxing:'#2c1800',threading:'#0b0b2e'};
 var o=buildCard;

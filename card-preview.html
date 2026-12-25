@@ -1378,14 +1378,21 @@ loadOffers();
 <style>
 .card.deep .card-overlay{background:transparent!important;}
 .card.deep .card-cat,.card.deep .card-name,.card.deep .card-price,.card.deep .card-run,.card.deep .card-run *,.card.deep .card-full,.card.deep .card-brand,.card.deep .card-expand{color:var(--d)!important;opacity:1!important;text-shadow:none!important;}
-.card.deep .card-spacer{width:39%!important;}
+.card.deep .card-spacer{width:43%!important;}
+.card.deep .card-text{padding-right:14px!important;}
 .card.deep .card-run{font-weight:700!important;}
 </style><script>
 (function(){var D={hair:'#1c0236',skin:'#2b1102',makeup:'#3b0016',nails:'#012422',waxing:'#2c1800',threading:'#0b0b2e'};
 var o=buildCard;
 buildCard=function(s,i){var x=o(s,i),d=D[s.category];return d?x.replace('class="card','style="--d:'+d+'" class="card deep'):x;};
+function clean(t){if(!t)return t;return (t.match(/[^.!?]+[.!?]*\s*/g)||[t]).map(function(x){if(!/\bbook/i.test(x))return x;var d=x.indexOf('—');return d>0&&!/\bbook/i.test(x.slice(0,d))?x.slice(0,d).trim()+'. ':'';}).join('').trim();}
+var bc=buildCard;
+buildCard=function(s,i){var n=Object.assign({},s);['line','full','desc','short'].forEach(function(k){if(typeof n[k]==='string')n[k]=clean(n[k]);});return bc(n,i);};
+var oc=openCat;
+openCat=function(n){oc(n);openSub(currentSubs[0]||'General');};
+goToSubs=function(){openSub(currentSubs[0]||'General');};
 var c=new URLSearchParams(location.search).get('c');
-if(c){var t=setInterval(function(){var l=SERVICES.filter(function(s){return s.category===(CAT_MAP[c]||{}).key;});if(!l.length)return;clearInterval(t);activeCat=c;activeSub=l[0].story||'General';currentPage=1;showStage('stageCards');renderPage();},500);}
+if(c){var t=setInterval(function(){if(!SERVICES.some(function(s){return s.category===(CAT_MAP[c]||{}).key;}))return;clearInterval(t);openCat(c);},500);}
 })();
 </script>
 </body>

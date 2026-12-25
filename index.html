@@ -1027,25 +1027,27 @@ function buildCard(s, i) {
   var p = SCRIM[s.category] !== undefined ? SCRIM[s.category] : 0.35;
   var scrim = 'linear-gradient(to left,rgba(8,5,2,' + p + ') 0%,rgba(8,5,2,' + (Math.round(p * 55) / 100) + ') 30%,transparent 70%)';
   var veil = 'linear-gradient(to top,rgba(8,5,2,0.82) 0%,rgba(8,5,2,0.25) 50%,rgba(8,5,2,0.1) 100%)';
-  var ovBg = scrim + ',' + veil;
-  var nameTxt  = '#FAF7F2';
-  var shortTxt = 'rgba(250,247,242,0.92)';
-  var fullTxt  = 'rgba(250,247,242,0.95)';
-  var hintTxt  = 'rgba(250,247,242,0.45)';
-  var cc = s.catColor;
+  var ink = !!s.overlayLight; /* light artwork: ink lettering, no dark shade */
+  var ovBg = ink ? 'none' : scrim + ',' + veil;
+  var shadow = ink ? 'none' : '0 1px 3px rgba(8,5,2,0.75)';
+  var nameTxt  = ink ? '#14265C' : '#FAF7F2';
+  var shortTxt = nameTxt;
+  var fullTxt  = nameTxt;
+  var hintTxt  = ink ? '#14265C' : 'rgba(250,247,242,0.8)';
+  var cc = ink ? '#14265C' : '#E9CF85';
   var isOpen = openCards[i] || false;
   return '<div class="card' + (isOpen ? ' open' : '') + '" id="lcard' + i + '" onclick="toggleCard(' + i + ')">'
     + '<img class="card-img" loading="lazy" decoding="async" src="' + s.img + '" alt="' + s.name + '" style="object-position:' + s.imgPos + '">'
     + '<div class="card-overlay" style="background:' + ovBg + '"></div>'
     + '<div class="card-inner"><div class="card-spacer"></div>'
     + '<div class="card-text">'
-    + '<div class="card-cat" style="color:' + cc + ';opacity:0.75;text-shadow:0 1px 3px rgba(8,5,2,0.55)">' + s.cat.toUpperCase() + '</div>'
-    + '<div class="card-name" style="color:' + nameTxt + ';text-shadow:0 1px 3px rgba(8,5,2,0.55)">' + s.name + '</div>'
-    + (s.price ? '<div class="card-price" style="color:#FAF7F2;font-weight:600;text-shadow:0 1px 3px rgba(8,5,2,0.55)">₹' + s.price + '</div>' : '')
+    + '<div class="card-cat" style="color:' + cc + ';text-shadow:' + shadow + '">' + s.cat.toUpperCase() + '</div>'
+    + '<div class="card-name" style="color:' + nameTxt + ';text-shadow:' + shadow + '">' + s.name + '</div>'
+    + (s.price ? '<div class="card-price" style="color:' + (ink ? nameTxt : cc) + ';font-weight:700;font-size:18px;text-shadow:' + shadow + '">₹' + s.price + '</div>' : '')
     + '<div class="card-divider" style="background:' + cc + ';opacity:0.5"></div>'
     + '<div class="card-short" style="color:' + shortTxt + '">' + s.short + '</div>'
     + '<div class="card-full" style="color:' + fullTxt + ';border-top-color:' + cc + '33">' + s.full + '</div>'
-    + '<div class="card-brand" style="background:' + cc + '18;border-color:' + cc + '55;color:#FAF7F2;opacity:0.7">' + s.brand + '</div>'
+    + '<div class="card-brand" style="background:' + cc + '18;border-color:' + cc + '55;color:' + nameTxt + '">' + s.brand + '</div>'
     + '</div></div>'
     + '<div class="card-expand" id="lhint' + i + '" style="color:' + hintTxt + '">' + (isOpen ? '▲ Less' : '▼ More details') + '</div>'
     + '<a class="book-btn" href="https://wa.me/919718831333?text=' + s.waText + '" target="_blank" onclick="event.stopPropagation()">Book Now →</a>'

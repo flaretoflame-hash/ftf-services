@@ -1376,13 +1376,28 @@ loadOffers();
   window.addEventListener('load', function () { try { if (location.hash === '#feedback') openFeedback(); } catch (e) {} });
 </script>
 <style>
-.card.deep .card-cat,.card.deep .card-name,.card.deep .card-price,.card.deep .card-run,.card.deep .card-full,.card.deep .card-brand,.card.deep .card-expand{color:var(--d)!important;opacity:1!important;text-shadow:0 0 3px rgba(255,255,255,.95),0 0 8px rgba(255,255,255,.6)!important;}
-.card.deep .card-run{font-weight:600;}
-.card.deep.b .card-overlay{background:transparent!important;}
+.card,.card-inner{min-height:240px;}
+.card-text{gap:8px;padding:20px 20px 62px 14px;}
+.card-cat{font-size:13px!important;}
+.card-name{font-size:30px!important;}
+.card-price{font-size:22px!important;font-weight:700!important;}
+.card-run{font-size:19px!important;font-style:normal!important;font-weight:700!important;}
+.card-full{font-size:15px!important;}
+.card-brand{font-size:12px!important;opacity:1!important;}
+.card-expand{font-size:12px!important;}
+.story-label{font-size:13px!important;font-style:normal!important;color:#fff!important;background:rgba(0,0,0,.68)!important;}
+.book-btn{font-size:13px!important;font-weight:700!important;color:#1a1204!important;}
+.card-overlay{background:transparent!important;}
+.card.deep .card-cat,.card.deep .card-name,.card.deep .card-price,.card.deep .card-run,.card.deep .card-full,.card.deep .card-brand,.card.deep .card-expand{color:var(--d)!important;opacity:1!important;text-shadow:0 0 3px #fff,0 0 8px rgba(255,255,255,.8)!important;}
+.card:not(.deep) .card-cat,.card:not(.deep) .card-run,.card:not(.deep) .card-brand,.card:not(.deep) .card-expand{color:#fff!important;opacity:1!important;}
+.card:not(.deep) .card-overlay{background:linear-gradient(to left,rgba(8,20,36,.55) 30%,transparent 78%)!important;}
 </style><script>
-(function(){var D={hair:'#52109a',skin:'#8f3f00',makeup:'#a30847',nails:'#00615e',waxing:'#805000',threading:'#2c2c86'};
-var B=true,o=buildCard;
-buildCard=function(s,i){var x=o(s,i),d=D[s.category];return d?x.replace('class="card','style="--d:'+d+'" class="card deep'+(B?' b':'')):x;};})();
+(function(){var D={hair:'#4a0d94',skin:'#04573a',makeup:'#99063f',nails:'#a02c14',waxing:'#6e4200',threading:'#24247a'};
+var o=buildCard;
+buildCard=function(s,i){var x=o(s,i),d=D[s.category];return d?x.replace('class="card','style="--d:'+d+'" class="card deep'):x;};
+var c=new URLSearchParams(location.search).get('c');
+if(c){var t=setInterval(function(){var l=SERVICES.filter(function(s){return s.category===(CAT_MAP[c]||{}).key;});if(!l.length)return;clearInterval(t);activeCat=c;activeSub=l[0].story||'General';currentPage=1;showStage('stageCards');renderPage();},500);}
+})();
 </script>
 </body>
 </html>

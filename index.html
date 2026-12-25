@@ -234,8 +234,8 @@ body{background:#0a0805;font-family:'Jost',sans-serif;min-height:100vh;}
 .card.ink .card-short,.card.ink .card-line{font-family:'Jost',sans-serif;font-style:normal;font-weight:500;font-size:15px;}
 .card.ink .card-price{font-family:'Jost',sans-serif;font-size:20px !important;}
 .card.ink .card-full{font-weight:500;}
-.card-line{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:16px;line-height:1.45;margin-top:2px;animation:lineDiffuse 5s ease-in-out infinite;}
-@keyframes lineDiffuse{0%{opacity:0;filter:blur(6px);}18%{opacity:1;filter:blur(0);}82%{opacity:1;filter:blur(0);}100%{opacity:0;filter:blur(6px);}}
+.card-line{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:16px;line-height:1.45;margin-top:2px;animation:lineDiffuse 14s ease-in-out infinite;}
+@keyframes lineDiffuse{0%{opacity:0;filter:blur(6px);}7%{opacity:1;filter:blur(0);}93%{opacity:1;filter:blur(0);}100%{opacity:0;filter:blur(6px);}}
 .card-cat{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;}
 .card-name{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:700;line-height:1.12;letter-spacing:-0.2px;overflow-wrap:break-word;}
 .card-divider{width:36px;height:2px;opacity:0.7;margin:5px 0;}
@@ -390,6 +390,7 @@ body{background:#0a0805;font-family:'Jost',sans-serif;min-height:100vh;}
 .crumb-link{color:#E0C57A;}
 .crumb-sep{color:#C9A84C;}
 .filter-btn:not(.active){color:#F0D58A !important;border-color:rgba(201,168,76,0.65) !important;}
+.card.ink .card-line{font-size:14.5px;line-height:1.4;}
 .results-count,#pageLabel{color:#D9BE72 !important;font-size:11px;}
 .sub-box-go{color:#E0C57A;font-size:10px;}
 .sub-nav-label{color:#FAF7F2;font-weight:600;font-size:20px;}
@@ -833,7 +834,7 @@ function mapRecords(all) {
       overlayLight: cm.overlayLight, cat: cm.cat, catColor: cm.catColor,
       name: name, short: short, full: desc,
       price: Number(f['Price']) || 0,
-      brand: [brand, tier].filter(Boolean).join(' · '), line: line,
+      brand: [brand, tier].filter(Boolean).join(' · '), line: PROMO[r.id] || line,
       story: sub || catKey,
       waText: 'Hi%21%20I%27d%20like%20to%20book%3A%20' + waName
     };
@@ -847,6 +848,30 @@ var LINE_BACKUP = {
   recnadHfrEVwKNpdo: 'Rich color. Even coverage. Luminous shine.',
   reco2F43Iq5ckQrLm: 'Skin prep + flawless base + detailed eye work + long-wear finish',
   recxsOzfCzsmDYV1E: 'Wella | Precision cut + shampoo cleanse + blow dry finish'
+};
+
+/* Copy of Airtable 'Promotional Description' (the Worker does not send this column). */
+var PROMO = {
+  "rec497kguYDpxSiUh": "Refresh your look with a customized women’s haircut tailored to your features and style by expert stylists using premium products. Step into a relaxing atmosphere and leave with hair that’s healthy, vibrant, and uniquely you—book your transformation today!",
+  "recAhTvhJ8zF0hVsA": "Upgrade your look with our expert Beard Trim—our skilled stylists use precision techniques to shape, refine, and highlight your best features for a sharp, comfortable finish. Step out with confidence and enjoy a beard that’s always on point!",
+  "recBDNGj6UEJw3oC1": "Transform your look with our balayage hair service, expertly crafted for a natural, sun-kissed glow and seamless color that flatters every feature. Enjoy low-maintenance, radiant hair that grows out gracefully—book your appointment for effortless beauty today!",
+  "recCxpZ60ilIKwRlw": "Say goodbye to frizz and hello to silky, manageable hair with our Keratin Treatment—infused with essential proteins for lasting smoothness and radiant shine. Treat yourself to healthier, effortlessly beautiful hair that turns heads every day!",
+  "recI1ts2JS6I4PqlQ": "Shine on your special day with our Engagement Makeup, expertly crafted to highlight your natural beauty and deliver a flawless, photo-ready finish that lasts all celebration long—book now to feel confident and stunning for every memorable moment.",
+  "recOUmpVHEyNdZ4ro": "Treat your child to a fun, stress-free haircut experience with our expert stylists who specialize in gentle, kid-friendly techniques—perfect for a fresh, stylish look that lets their personality shine. Book today and let your little one leave smiling!",
+  "recPYwNzyWYBxgJgu": "Treat yourself to a Clean Shave and enjoy a close, irritation-free finish that leaves your skin refreshed and impeccably groomed. Elevate your routine with expert techniques and premium products—book your classic grooming experience today!",
+  "recRZiM7ngWhm1A3n": "Step into the spotlight with our HD Makeup service—expertly crafted for a flawless, radiant finish that lasts all day and looks stunning in every photo. Elevate your natural beauty and enjoy a personalized, lightweight application that leaves you glowing with confidence for any occasion. Book your transformation today!",
+  "recSwvd1ZJBWCKida": "Unveil your natural radiance with our Detan Face skin treatment, expertly crafted to erase tan, impurities, and dullness for a visibly brighter, even-toned complexion. Refresh and rejuvenate your skin—book now for a glow that turns heads!",
+  "recTI01QLYzHfZLAM": "Reveal your best skin with our Basic Cleanup—gentle cleansing and exfoliation remove impurities, unclog pores, and leave your complexion smooth, clear, and glowing. Treat yourself to a quick refresh and step out with renewed confidence!",
+  "recXtzduzpvfMNSnx": "Transform your look with our Beard Color service—expertly applied, gentle formulas deliver a fuller, more defined beard that blends seamlessly with your style. Refresh your shade or cover grays for a polished, confident finish—book your appointment today!",
+  "recYhUMvJJvpvqX2e": "Turn heads at your next event with our Party Makeup service—expert artists use top-tier products and trending techniques to give you a flawless, confidence-boosting look that lasts all night. Book now and step into the spotlight!",
+  "recchUGCVNgSex65Y": "Keep your color fresh and flawless with our Root Touch Up—expertly designed to cover regrowth and blend away grays for a seamless, natural look. Book now to enjoy vibrant, confidence-boosting hair between full color appointments!",
+  "rechxqLZONidZfLjT": "Step into your wedding day with confidence and grace—our Bridal Makeup Basic service uses expert techniques and premium products to create a flawless, radiant look that lasts all day and photographs beautifully. Book now to let your natural beauty shine on your special day!",
+  "reckocyPnf8x05C5V": "Transform your hair with our Hair Botox treatment—deeply nourishing, repairing, and smoothing for a frizz-free, radiant finish. Reveal softer, healthier hair and enjoy effortless manageability with this gentle, chemical-free solution. Book your revitalizing session today!",
+  "recksMnwzRKUnCgR4": "Make your eyes unforgettable with our expert eye makeup service—customized to highlight your unique features and style. Let our skilled artists create a flawless, long-lasting look that turns every glance into a statement—book your transformation today!",
+  "reclYxCxlX0KAQaLr": "Refresh your skin and spirit with our Classic Facial—enjoy deep cleansing, gentle exfoliation, and nourishing masks tailored to your needs for a healthy, radiant complexion. Treat yourself to relaxation and leave with smoother, revitalized skin—book your glow today!",
+  "recnadHfrEVwKNpdo": "Transform your look with Hair Color Global—enjoy vibrant, root-to-tip Wella color, a nourishing rinse, and a shine seal for hair that turns heads. Book now for a fresh, luminous finish that lasts!",
+  "reco2F43Iq5ckQrLm": "Look and feel your absolute best on your big day with our Bridal Makeup Premium service—luxury products and expert artistry combine for a flawless, long-lasting look that enhances your natural beauty and keeps you radiant all celebration long. Book now to shine with confidence in every moment!",
+  "recxsOzfCzsmDYV1E": "Upgrade your look with a precision men’s haircut, complete with a relaxing scalp massage and a clean, polished finish. Step out feeling refreshed and confident—book your appointment today!"
 };
 
 async function loadFromAirtable() {

@@ -811,7 +811,8 @@ function mapRecords(all) {
     var brand = parts[0] ? parts[0].trim() : '';
     var ritual = parts[1] ? parts[1].trim() : '';
     var desc = fv(f['AI Service Description']) || ritual || 'A premium salon experience crafted for you.';
-    var short = desc.length > 100 ? desc.substring(0, 97) + '...' : desc;
+    if (r.id === 'rechxqLZONidZfLjT') desc = PROMO[r.id];
+      var short = desc.length > 100 ? desc.substring(0, 97) + '...' : desc;
     var tier = fv(f['Tier']) || 'Classic';
     var sub = fv(f['Subcategory']) || '';
     var waName = encodeURIComponent(name);

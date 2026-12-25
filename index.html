@@ -1029,7 +1029,7 @@ function buildCard(s, i) {
   var veil = 'linear-gradient(to top,rgba(8,5,2,0.82) 0%,rgba(8,5,2,0.25) 50%,rgba(8,5,2,0.1) 100%)';
   var ink = !!s.overlayLight; /* light artwork: ink lettering, no dark shade */
   var ovBg = ink ? 'none' : scrim + ',' + veil;
-  var shadow = ink ? 'none' : '0 1px 3px rgba(8,5,2,0.75)';
+  var shadow = ink ? '0 0 4px rgba(255,255,255,0.95),0 0 10px rgba(255,255,255,0.95),0 0 18px rgba(255,255,255,0.8)' : '0 1px 3px rgba(8,5,2,0.75)';
   var nameTxt  = ink ? '#14265C' : '#FAF7F2';
   var shortTxt = nameTxt;
   var fullTxt  = nameTxt;
@@ -1045,7 +1045,7 @@ function buildCard(s, i) {
     + '<div class="card-name" style="color:' + nameTxt + ';text-shadow:' + shadow + '">' + s.name + '</div>'
     + (s.price ? '<div class="card-price" style="color:' + (ink ? nameTxt : cc) + ';font-weight:700;font-size:18px;text-shadow:' + shadow + '">₹' + s.price + '</div>' : '')
     + '<div class="card-divider" style="background:' + cc + ';opacity:0.5"></div>'
-    + '<div class="card-short" style="color:' + shortTxt + '">' + s.short + '</div>'
+    + '<div class="card-short" style="color:' + shortTxt + ';text-shadow:' + shadow + '">' + s.short + '</div>'
     + '<div class="card-full" style="color:' + fullTxt + ';border-top-color:' + cc + '33">' + s.full + '</div>'
     + '<div class="card-brand" style="background:' + cc + '18;border-color:' + cc + '55;color:' + nameTxt + '">' + s.brand + '</div>'
     + '</div></div>'

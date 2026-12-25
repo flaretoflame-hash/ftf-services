@@ -388,8 +388,8 @@ function buildStartISO(){
   const d = document.getElementById('dateIn').value;
   const t = document.getElementById('timeIn').value;
   if (!d || !t) return null;
-  // local time -> ISO. new Date('YYYY-MM-DDTHH:MM') is parsed as local.
-  const dt = new Date(d + 'T' + t);
+  // Salon time is India time, whatever the phone's clock zone.
+  const dt = new Date(d + 'T' + t + ':00+05:30');
   if (isNaN(dt.getTime())) return null;
   state.timeSlot = t;
   return dt.toISOString();
@@ -545,7 +545,7 @@ function startManage(){
   document.getElementById('mMove').onclick = ()=>{
     const d = document.getElementById('mDate').value, t = document.getElementById('mTime').value;
     if (!d || !t){ showResult(document.getElementById('mResult'),'bad','Please pick both a date and a time.'); return; }
-    manageAction('/reschedule-booking', { startISO: new Date(d+'T'+t).toISOString(), timeSlot: t }, 'Your time is changed.');
+    manageAction('/reschedule-booking', { startISO: new Date(d+'T'+t+':00+05:30').toISOString(), timeSlot: t }, 'Your time is changed.');
   };
   const c = document.getElementById('mCancel');
   c.onclick = ()=>{

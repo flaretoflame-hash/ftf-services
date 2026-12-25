@@ -823,6 +823,15 @@ function mapRecords(all) {
   });
 }
 
+/* Copy of Airtable 'Experience Detail' for services the Worker's card-text list (first 100 records) does not reach. */
+var LINE_BACKUP = {
+  recksMnwzRKUnCgR4: 'Lifted look. Defined lines. Lasting elegance',
+  reclYxCxlX0KAQaLr: 'O3+ | Deep cleanse + exfoliation + hydrating mask',
+  recnadHfrEVwKNpdo: 'Rich color. Even coverage. Luminous shine.',
+  reco2F43Iq5ckQrLm: 'Skin prep + flawless base + detailed eye work + long-wear finish',
+  recxsOzfCzsmDYV1E: 'Wella | Precision cut + shampoo cleanse + blow dry finish'
+};
+
 async function loadFromAirtable() {
   try {
     /* The active list (with approved prices) is the base. The raw list only adds card text. */
@@ -838,6 +847,7 @@ async function loadFromAirtable() {
       f['Category'] = s.category;
       f['Subcategory'] = s.subcategory;
       f['Price'] = s.price;
+      if (!fv(f['Experience Detail']) && LINE_BACKUP[s.id]) f['Experience Detail'] = LINE_BACKUP[s.id];
       return { id: s.id, fields: f };
     });
     SERVICES = mapRecords(all);

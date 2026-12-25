@@ -843,6 +843,7 @@ var PROMO = {
   "recXtzduzpvfMNSnx": "Transform your look with our Beard Color service—expertly applied, gentle formulas deliver a fuller, more defined beard that blends seamlessly with your style. Refresh your shade or cover grays for a polished, confident finish—book your appointment today!",
   "recYhUMvJJvpvqX2e": "Turn heads at your next event with our Party Makeup service—expert artists use top-tier products and trending techniques to give you a flawless, confidence-boosting look that lasts all night. Book now and step into the spotlight!",
   "recchUGCVNgSex65Y": "Keep your color fresh and flawless with our Root Touch Up—expertly designed to cover regrowth and blend away grays for a seamless, natural look. Book now to enjoy vibrant, confidence-boosting hair between full color appointments!",
+  "recF47SQ8ece64hCI": "A soft, natural finish that keeps your features fresh, ideal for day events and small gatherings.",
   "rechxqLZONidZfLjT": "Step into your wedding day with confidence and grace. Our Bridal Makeup Package gives you a flawless, radiant look that lasts all day and photographs beautifully. Trial possible.",
   "reckocyPnf8x05C5V": "Transform your hair with our Hair Botox treatment—deeply nourishing, repairing, and smoothing for a frizz-free, radiant finish. Reveal softer, healthier hair and enjoy effortless manageability with this gentle, chemical-free solution. Book your revitalizing session today!",
   "recksMnwzRKUnCgR4": "Make your eyes unforgettable with our expert eye makeup service—customized to highlight your unique features and style. Let our skilled artists create a flawless, long-lasting look that turns every glance into a statement—book your transformation today!",
@@ -1391,13 +1392,16 @@ buildCard=function(s,i){var x=o(s,i),d=D[s.category];return d?x.replace('class="
 function clean(t){if(!t)return t;return (t.match(/[^.!?]+[.!?]*\s*/g)||[t]).map(function(x){if(!/\bbook/i.test(x))return x;var d=x.indexOf('—');return d>0&&!/\bbook/i.test(x.slice(0,d))?x.slice(0,d).trim()+'. ':'';}).join('').trim();}
 var bc=buildCard;
 buildCard=function(s,i){var n=Object.assign({},s);['line','full','desc','short'].forEach(function(k){if(typeof n[k]==='string')n[k]=clean(n[k]);});return bc(n,i).replace(/animation-duration:(\d+)s/,function(m,d){return 'animation-duration:'+(d*2)+'s';});};
+var gf=getFiltered;
+getFiltered=function(){return activeCat==='Makeup'?SERVICES.filter(function(s){return s.category===CAT_MAP[activeCat].key;}):gf();};
 var os=openSub;
-openSub=function(sub){os(sub);
+openSub=function(sub){var one=activeCat==='Makeup';PER_PAGE=one?100:5;os(sub);
+ var cs=document.getElementById('crumbSub');cs.style.display=cs.previousElementSibling.style.display=one?'none':'';
  var w=document.querySelector('#stageCards .catjump-wrap'),r=document.getElementById('subChips');
  if(!r){r=document.createElement('div');r.id='subChips';r.style.cssText='width:100%;max-width:640px;display:flex;flex-wrap:wrap;gap:7px;margin:0 auto 14px;';w.parentNode.insertBefore(r,w.nextSibling);}
  r.innerHTML='';
  var key=CAT_MAP[activeCat].key;
- if(currentSubs.length>1)currentSubs.forEach(function(g){var n=SERVICES.filter(function(s){return s.category===key&&(s.story||'General')===g;}).length;var b=document.createElement('div');b.className='catjump-btn'+(g===activeSub?' active':'');b.textContent=g+' ('+n+')';b.onclick=function(){openSub(g);};r.appendChild(b);});
+ if(!one&&currentSubs.length>1)currentSubs.forEach(function(g){var n=SERVICES.filter(function(s){return s.category===key&&(s.story||'General')===g;}).length;var b=document.createElement('div');b.className='catjump-btn'+(g===activeSub?' active':'');b.textContent=g+' ('+n+')';b.onclick=function(){openSub(g);};r.appendChild(b);});
  document.querySelector('#stageCards .sub-nav').style.display='none';
 };
 var oc=openCat;

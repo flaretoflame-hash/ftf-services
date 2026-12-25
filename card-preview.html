@@ -1376,11 +1376,12 @@ loadOffers();
   window.addEventListener('load', function () { try { if (location.hash === '#feedback') openFeedback(); } catch (e) {} });
 </script>
 <style>
-.card.deep .card-cat,.card.deep .card-name,.card.deep .card-price,.card.deep .card-run,.card.deep .card-full,.card.deep .card-brand,.card.deep .card-expand{color:var(--d)!important;opacity:1!important;text-shadow:0 0 3px rgba(255,255,255,.95),0 0 9px rgba(255,255,255,.75)!important;}
+.card.deep .card-cat,.card.deep .card-name,.card.deep .card-price,.card.deep .card-run,.card.deep .card-full,.card.deep .card-brand,.card.deep .card-expand{color:var(--d)!important;opacity:1!important;text-shadow:0 0 3px rgba(255,255,255,.95),0 0 8px rgba(255,255,255,.6)!important;}
+.card.deep .card-run{font-weight:600;}
 .card.deep.b .card-overlay{background:transparent!important;}
 </style><script>
-(function(){var D={hair:'#24063f',skin:'#3f1c04',makeup:'#48021f',nails:'#022f2f',waxing:'#3a2300',threading:'#12122a'};
-var B=/[?&]s=b/.test(location.search),o=buildCard;
+(function(){var D={hair:'#52109a',skin:'#8f3f00',makeup:'#a30847',nails:'#00615e',waxing:'#805000',threading:'#2c2c86'};
+var B=true,o=buildCard;
 buildCard=function(s,i){var x=o(s,i),d=D[s.category];return d?x.replace('class="card','style="--d:'+d+'" class="card deep'+(B?' b':'')):x;};})();
 </script>
 </body>

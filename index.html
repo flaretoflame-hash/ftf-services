@@ -229,6 +229,9 @@ body{background:#0a0805;font-family:'Jost',sans-serif;min-height:100vh;}
 .card-inner{position:relative;display:flex;flex-direction:row;align-items:stretch;min-height:140px;}
 .card-spacer{width:34%;flex-shrink:0;}
 .card-text{flex:1;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:18px 22px 56px 22px;gap:6px;}
+.card.ink .card-name{font-weight:700;-webkit-text-stroke:0.4px currentColor;}
+.card.ink .card-short{font-weight:700;}
+.card.ink .card-full{font-weight:600;}
 .card-cat{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;}
 .card-name{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:700;line-height:1.12;letter-spacing:-0.2px;overflow-wrap:break-word;}
 .card-divider{width:36px;height:2px;opacity:0.7;margin:5px 0;}
@@ -1029,14 +1032,16 @@ function buildCard(s, i) {
   var veil = 'linear-gradient(to top,rgba(8,5,2,0.82) 0%,rgba(8,5,2,0.25) 50%,rgba(8,5,2,0.1) 100%)';
   var ink = !!s.overlayLight; /* light artwork: ink lettering, no dark shade */
   var ovBg = ink ? 'none' : scrim + ',' + veil;
-  var shadow = ink ? '0 0 4px rgba(255,255,255,0.95),0 0 10px rgba(255,255,255,0.95),0 0 18px rgba(255,255,255,0.8)' : '0 1px 3px rgba(8,5,2,0.75)';
-  var nameTxt  = ink ? '#14265C' : '#FAF7F2';
+  var shadow = ink ? '0 0 2px rgba(255,255,255,1),0 0 5px rgba(255,255,255,0.95),0 0 12px rgba(255,255,255,0.75)' : '0 1px 3px rgba(8,5,2,0.75)';
+  var DARK = {hair:'#2B0650',skin:'#431C04',makeup:'#56061F',nails:'#022F2F',waxing:'#3F2600',threading:'#17172F'};
+  var deep = DARK[s.category] || '#1A1208'; /* dark shade of each picture's own colour */
+  var nameTxt  = ink ? deep : '#FAF7F2';
   var shortTxt = nameTxt;
   var fullTxt  = nameTxt;
-  var hintTxt  = ink ? '#14265C' : 'rgba(250,247,242,0.8)';
-  var cc = ink ? '#14265C' : '#E9CF85';
+  var hintTxt  = ink ? deep : 'rgba(250,247,242,0.8)';
+  var cc = ink ? deep : '#E9CF85';
   var isOpen = openCards[i] || false;
-  return '<div class="card' + (isOpen ? ' open' : '') + '" id="lcard' + i + '" onclick="toggleCard(' + i + ')">'
+  return '<div class="card' + (ink ? ' ink' : '') + (isOpen ? ' open' : '') + '" id="lcard' + i + '" onclick="toggleCard(' + i + ')">'
     + '<img class="card-img" loading="lazy" decoding="async" src="' + s.img + '" alt="' + s.name + '" style="object-position:' + s.imgPos + '">'
     + '<div class="card-overlay" style="background:' + ovBg + '"></div>'
     + '<div class="card-inner"><div class="card-spacer"></div>'

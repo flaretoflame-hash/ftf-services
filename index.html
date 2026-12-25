@@ -376,6 +376,23 @@ body{background:#0a0805;font-family:'Jost',sans-serif;min-height:100vh;}
 .pr-nav-back:hover{color:#C9A84C;}
 
 @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+
+/* readability: darker, heavier lettering on light cards; brighter small text on the dark page */
+.card.ink .card-cat{font-size:12px;font-weight:700;}
+.card.ink .card-name{font-weight:700;}
+.card.ink .card-short,.card.ink .card-line{font-weight:600;font-size:15.5px;}
+.card.ink .card-full{font-weight:600;font-size:14px;}
+.card.ink .card-brand{font-size:11px;font-weight:700;}
+.card.ink .card-expand{font-size:10.5px;text-shadow:0 0 4px #fff,0 0 8px #fff;}
+.card.ink .card-divider{opacity:.9 !important;}
+.sec-hint{color:#E8E0D0;font-size:11px;}
+.crumb{font-size:11.5px;}
+.crumb-link{color:#E0C57A;}
+.crumb-sep{color:#C9A84C;}
+.filter-btn:not(.active){color:#E0C57A;border-color:rgba(201,168,76,0.55);}
+.results-count,#pageLabel{color:#D9BE72 !important;font-size:11px;}
+.sub-box-go{color:#E0C57A;font-size:10px;}
+.sub-nav-label{color:#FAF7F2;font-weight:600;font-size:20px;}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -1048,9 +1065,9 @@ function buildCard(s, i) {
   var scrim = 'linear-gradient(to left,rgba(8,5,2,' + p + ') 0%,rgba(8,5,2,' + (Math.round(p * 55) / 100) + ') 30%,transparent 70%)';
   var veil = 'linear-gradient(to top,rgba(8,5,2,0.82) 0%,rgba(8,5,2,0.25) 50%,rgba(8,5,2,0.1) 100%)';
   var ink = !!s.overlayLight; /* light artwork: ink lettering, no dark shade */
-  var ovBg = ink ? 'linear-gradient(to left,rgba(255,252,248,.72) 0%,rgba(255,252,248,.55) 55%,rgba(255,252,248,0) 75%)' : scrim + ',' + veil;
-  var shadow = ink ? '0 0 6px rgba(255,255,255,0.9)' : '0 1px 3px rgba(8,5,2,0.75)';
-  var DARK = {hair:'#2B0650',skin:'#431C04',makeup:'#56061F',nails:'#022F2F',waxing:'#3F2600',threading:'#17172F'};
+  var ovBg = ink ? 'linear-gradient(to left,rgba(255,252,248,.9) 0%,rgba(255,252,248,.8) 60%,rgba(255,252,248,0) 78%)' : scrim + ',' + veil;
+  var shadow = ink ? '0 0 4px #fff,0 0 8px #fff' : '0 1px 3px rgba(8,5,2,0.75)';
+  var DARK = {hair:'#14022A',skin:'#1E0C00',makeup:'#2A000C',nails:'#001313',waxing:'#1C1000',threading:'#070716'};
   var deep = DARK[s.category] || '#1A1208'; /* dark shade of each picture's own colour */
   var nameTxt  = ink ? deep : '#FAF7F2';
   var shortTxt = nameTxt;

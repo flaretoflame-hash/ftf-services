@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Next Look | Flare to Flame</title>
+<meta name="description" content="See haircuts from the front, sides and back before you choose. Flare to Flame, Luxury Unisex Salon.">
+<meta name="theme-color" content="#ECEAE7">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1TEYHEVEXD"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-1TEYHEVEXD');</script>
+<link rel="preload" as="image" href="my-next-look.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Jost:wght@300;400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ECEAE7;color:#1C1918;font-family:Jost,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:390px;margin:0 auto;padding:14px 16px 16px;display:flex;flex-direction:column;align-items:center;min-height:100vh;position:relative}
+.back{position:absolute;left:6px;top:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#1C1918;text-decoration:none;font-size:28px;font-weight:300}
+.brand{font-size:10px;letter-spacing:5px;color:#7D6428;margin-top:4px}
+h1{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(34px,10vw,40px);line-height:1.15;margin-bottom:12px}
+/* arch shrinks on short screens so the button stays near the first view */
+.arch{width:min(312px,calc(100vw - 66px),calc((100vh - 392px)*.757));width:min(312px,calc(100vw - 66px),calc((100svh - 392px)*.757));min-width:230px;position:relative;border:1px solid #B39448;border-radius:999px 999px 0 0;padding:5px}
+.arch::before{content:"";position:absolute;inset:-7px;border:1px solid rgba(179,148,72,.4);border-radius:999px 999px 0 0;pointer-events:none}
+.stage{position:relative;width:100%;aspect-ratio:3/4;touch-action:pan-y pinch-zoom;cursor:grab;-webkit-user-select:none;user-select:none;border-radius:999px 999px 0 0;overflow:hidden;background:#ECEAE7}
+.stage i{position:absolute;top:0;left:0;width:100%;height:100%;background:url(my-next-look.jpg) no-repeat;background-size:426.667% auto;opacity:0;pointer-events:none}
+.stage i.on{opacity:1}
+@supports not (aspect-ratio:3/4){.stage::before{content:"";display:block;padding-top:133%}}
+.title{width:100%;padding:16px 6px 0;text-align:left;min-height:92px}
+h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(40px,12.8vw,50px);line-height:1;letter-spacing:-.5px}
+.line{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:18px;color:#4A433F;margin-top:2px}
+button{font-family:Jost,sans-serif;color:#6A625C;cursor:pointer;background:none;border:0}
+button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1918;outline-offset:2px}
+.views{width:100%;max-width:300px;display:flex;justify-content:space-between;margin-top:4px}
+.views button{width:64px;height:44px;position:relative;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:18px}
+.views button[aria-pressed="true"]{color:#1C1918}
+.views button[aria-pressed="true"]::after{content:"";position:absolute;left:29px;bottom:4px;width:6px;height:6px;background:#B39448;transform:rotate(45deg)}
+.cuts{width:100%;display:grid;grid-template-columns:repeat(5,1fr);margin:8px 0 12px}
+.cuts button{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:4px 0}
+.cuts button[aria-pressed="true"]{color:#1C1918}
+.cuts i{width:54px;height:54px;border-radius:50%;background:url(my-next-look.jpg) no-repeat;background-size:400% auto;display:block;outline:1px solid #CFC9C2;outline-offset:2px}
+.cuts button[aria-pressed="true"] i{outline:2px solid #B39448;outline-offset:3px}
+@media (max-width:340px){.cuts i{width:46px;height:46px}}
+.cuts span{font-size:clamp(10px,2.8vw,11px);white-space:nowrap}
+.ask{width:100%;max-width:300px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid #B39448;background:linear-gradient(105deg,#B8953F 30%,#E6CF8C 48%,#B8953F 66%) 50% 0/220% 100%;color:#1C1918;text-decoration:none;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:21px;letter-spacing:1px}
+@keyframes shine{0%,60%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:no-preference){.stage i{transition:opacity .35s ease}.ask{animation:shine 6s ease-in-out infinite}}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./" aria-label="Back to home">‹</a>
+  <p class="brand">FLARE TO FLAME</p>
+  <h1>My Next Look</h1>
+  <div class="arch"><div class="stage" id="stage" tabindex="0" role="group" aria-label="Haircut picture. Tap or swipe to turn."></div></div>
+  <div class="title" aria-live="polite"><h2 id="name"></h2><p class="line" id="line"></p></div>
+  <div class="views" id="views"></div>
+  <div class="cuts" id="cuts"></div>
+  <a class="ask" id="ask" target="_blank" rel="noopener">Ask for this look</a>
+  <noscript><p>Please turn on JavaScript to see the looks, or message us on WhatsApp: +91 9718831333.</p></noscript>
+</main>
+<script>
+(function(){
+  /* Ladies' cuts approved by the owner on 29 Dec 2026. Pictures: my-next-look.jpg, 4 views across, 5 cuts down */
+  var CUTS=[
+    {id:'blunt',name:'Blunt',line:'Clean, even ends with a bold finish.'},
+    {id:'u-cut',name:'U-cut',line:'A soft curve that falls with ease.'},
+    {id:'v-cut',name:'V-cut',line:'A fine point that flows down the back.'},
+    {id:'layers',name:'Layers',line:'Soft steps that move with you.'},
+    {id:'long-layers',name:'Long layers',line:'All your length, with gentle movement.'}
+  ];
+  /* order: front, her left, back, her right */
+  var VIEWS=[['front','Front','front view'],['left','Left','her left side'],['back','Back','back view'],['right','Right','her right side']];
+  var c=0,v=0,x=null;
+  function $(id){return document.getElementById(id);}
+  var stage=$('stage'),pics=[];
+  VIEWS.forEach(function(view,i){
+    var p=document.createElement('i');p.setAttribute('role','img');
+    p.style.backgroundPositionX=((i*1.0667+.0333)/3.2667*100)+'%';stage.appendChild(p);pics.push(p);
+    var b=document.createElement('button');b.type='button';b.textContent=view[1];
+    b.onclick=function(){v=i;show();};$('views').appendChild(b);
+  });
+  CUTS.forEach(function(cut,k){
+    var b=document.createElement('button');b.type='button';
+    var im=document.createElement('i');
+    im.style.backgroundPosition='0 '+((k*1.25+.0625)/5.25*100)+'%';
+    var s=document.createElement('span');s.textContent=cut.name;
+    b.appendChild(im);b.appendChild(s);
+    b.onclick=function(){c=k;v=0;load();};$('cuts').appendChild(b);
+  });
+  function load(){
+    var cut=CUTS[c];
+    pics.forEach(function(p,i){
+      p.style.backgroundPositionY=(c*25)+'%';
+      p.setAttribute('aria-label','Model with '+cut.name+', '+VIEWS[i][2]);
+    });
+    $('name').textContent=cut.name;$('line').textContent=cut.line;
+    $('ask').href='https://wa.me/919718831333?text='+encodeURIComponent('I like the '+cut.name);
+    Array.prototype.forEach.call($('cuts').children,function(b,k){b.setAttribute('aria-pressed',k===c);});
+    show();
+  }
+  function show(){
+    pics.forEach(function(p,i){p.className=i===v?'on':'';p.setAttribute('aria-hidden',i!==v);});
+    Array.prototype.forEach.call($('views').children,function(b,i){b.setAttribute('aria-pressed',i===v);});
+  }
+  function turn(step){v=(v+step+4)%4;show();}
+  stage.addEventListener('pointerdown',function(e){if(!e.isPrimary||e.button)return;x=e.clientX;stage.setPointerCapture(e.pointerId);});
+  stage.addEventListener('pointerup',function(e){
+    if(x===null)return;var dx=e.clientX-x;x=null;
+    turn(Math.abs(dx)<30||dx<0?1:-1);
+  });
+  stage.addEventListener('pointercancel',function(){x=null;});
+  stage.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){e.preventDefault();turn(1);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();turn(-1);}
+  });
+  load();
+})();
+</script>
+</body>
+</html>

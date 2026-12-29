@@ -35,12 +35,15 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
 .views button{width:64px;height:44px;position:relative;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:18px}
 .views button[aria-pressed="true"]{color:#1C1918}
 .views button[aria-pressed="true"]::after{content:"";position:absolute;left:29px;bottom:4px;width:6px;height:6px;background:#B39448;transform:rotate(45deg)}
-.cuts{width:100%;display:grid;grid-template-columns:repeat(5,1fr);margin:8px 0 12px}
-.cuts button{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:4px 0}
+/* one row that swipes sideways; part of the next cut shows as a hint */
+.cuts{width:100%;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:4px 0 8px;padding:4px 0}
+.cuts::-webkit-scrollbar{display:none}
+.cuts button{flex:0 0 18.5%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:54px;padding:4px 0}
 .cuts button[aria-pressed="true"]{color:#1C1918}
 .cuts i{width:54px;height:54px;border-radius:50%;background:url(my-next-look.jpg) no-repeat;background-size:400% auto;display:block;outline:1px solid #CFC9C2;outline-offset:2px}
 .cuts button[aria-pressed="true"] i{outline:2px solid #B39448;outline-offset:3px}
-@media (max-width:340px){.cuts i{width:46px;height:46px}}
+@media (max-width:380px){.cuts i{width:48px;height:48px}}
+@media (max-width:340px){.cuts i{width:44px;height:44px}}
 .cuts span{font-size:clamp(10px,2.8vw,11px);white-space:nowrap}
 .ask{width:100%;max-width:300px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid #B39448;background:linear-gradient(105deg,#B8953F 30%,#E6CF8C 48%,#B8953F 66%) 50% 0/220% 100%;color:#1C1918;text-decoration:none;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:21px;letter-spacing:1px}
 @keyframes shine{0%,60%{background-position:100% 0}100%{background-position:0 0}}
@@ -61,13 +64,15 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
 </main>
 <script>
 (function(){
-  /* Ladies' cuts approved by the owner on 29 Dec 2026. Pictures: my-next-look.jpg, 4 views across, 5 cuts down */
+  /* Ladies' cuts approved by the owner on 29 Dec 2026. Pictures: each sheet has 4 views across; row = the cut's line in its sheet, rows = lines in that sheet */
+  var A='my-next-look.jpg',B='look-short-layers.jpg';
   var CUTS=[
-    {id:'blunt',name:'Blunt',line:'Clean, even ends with a bold finish.'},
-    {id:'u-cut',name:'U-cut',line:'A soft curve that falls with ease.'},
-    {id:'v-cut',name:'V-cut',line:'A fine point that flows down the back.'},
-    {id:'layers',name:'Layers',line:'Soft steps that move with you.'},
-    {id:'long-layers',name:'Long layers',line:'All your length, with gentle movement.'}
+    {id:'blunt',img:A,row:0,rows:5,name:'Blunt',line:'Clean, even ends with a bold finish.'},
+    {id:'u-cut',img:A,row:1,rows:5,name:'U-cut',line:'A soft curve that falls with ease.'},
+    {id:'v-cut',img:A,row:2,rows:5,name:'V-cut',line:'A fine point that flows down the back.'},
+    {id:'layers',img:A,row:3,rows:5,name:'Layers',line:'Soft steps that move with you.'},
+    {id:'long-layers',img:A,row:4,rows:5,name:'Long layers',line:'All your length, with gentle movement.'},
+    {id:'short-layers',img:B,row:0,rows:1,name:'Short layers',line:'Light layers with an easy lift.'}
   ];
   /* order: front, her left, back, her right */
   var VIEWS=[['front','Front','front view'],['left','Left','her left side'],['back','Back','back view'],['right','Right','her right side']];
@@ -83,7 +88,8 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
   CUTS.forEach(function(cut,k){
     var b=document.createElement('button');b.type='button';
     var im=document.createElement('i');
-    im.style.backgroundPosition='0 '+((k*1.25+.0625)/5.25*100)+'%';
+    im.style.backgroundImage='url('+cut.img+')';
+    im.style.backgroundPosition='0 '+((cut.row*1.25+.0625)/(cut.rows*1.25-1)*100)+'%';
     var s=document.createElement('span');s.textContent=cut.name;
     b.appendChild(im);b.appendChild(s);
     b.onclick=function(){c=k;v=0;load();};$('cuts').appendChild(b);
@@ -91,12 +97,15 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
   function load(){
     var cut=CUTS[c];
     pics.forEach(function(p,i){
-      p.style.backgroundPositionY=(c*25)+'%';
+      p.style.backgroundImage='url('+cut.img+')';
+      p.style.backgroundPositionY=(cut.rows>1?cut.row/(cut.rows-1)*100:0)+'%';
       p.setAttribute('aria-label','Model with '+cut.name+', '+VIEWS[i][2]);
     });
     $('name').textContent=cut.name;$('line').textContent=cut.line;
     $('ask').href='https://wa.me/919718831333?text='+encodeURIComponent('I like the '+cut.name);
     Array.prototype.forEach.call($('cuts').children,function(b,k){b.setAttribute('aria-pressed',k===c);});
+    var r=$('cuts'),s=r.children[c],l=s.offsetLeft-r.offsetLeft;
+    if(l<r.scrollLeft)r.scrollLeft=l;else if(l+s.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=l+s.offsetWidth-r.clientWidth;
     show();
   }
   function show(){

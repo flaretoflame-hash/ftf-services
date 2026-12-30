@@ -20,7 +20,7 @@ main{max-width:390px;margin:0 auto;padding:14px 16px 16px;display:flex;flex-dire
 .brand{font-size:10px;letter-spacing:5px;color:#7D6428;margin-top:4px}
 h1{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(34px,10vw,40px);line-height:1.15;margin-bottom:12px}
 /* arch shrinks on short screens so the button stays near the first view */
-.arch{width:min(312px,calc(100vw - 66px),calc((100vh - 392px)*.757));width:min(312px,calc(100vw - 66px),calc((100svh - 392px)*.757));min-width:230px;position:relative;border:1px solid #B39448;border-radius:999px 999px 0 0;padding:5px}
+.arch{width:min(312px,calc(100vw - 66px),calc((100vh - 436px)*.757));width:min(312px,calc(100vw - 66px),calc((100svh - 436px)*.757));min-width:230px;position:relative;border:1px solid #B39448;border-radius:999px 999px 0 0;padding:5px}
 .arch::before{content:"";position:absolute;inset:-7px;border:1px solid rgba(179,148,72,.4);border-radius:999px 999px 0 0;pointer-events:none}
 .stage{position:relative;width:100%;aspect-ratio:3/4;touch-action:pan-y pinch-zoom;cursor:grab;-webkit-user-select:none;user-select:none;border-radius:999px 999px 0 0;overflow:hidden;background:#ECEAE7}
 .stage i{position:absolute;top:0;left:0;width:100%;height:100%;background:url(my-next-look.jpg) no-repeat;background-size:426.667% auto;opacity:0;pointer-events:none}
@@ -35,6 +35,10 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
 .views button{width:64px;height:44px;position:relative;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:18px}
 .views button[aria-pressed="true"]{color:#1C1918}
 .views button[aria-pressed="true"]::after{content:"";position:absolute;left:29px;bottom:4px;width:6px;height:6px;background:#B39448;transform:rotate(45deg)}
+/* Cuts | Pooja switch */
+.kinds{display:flex;justify-content:center;gap:28px;margin:-10px 0 14px}
+.kinds button{height:34px;min-width:64px;font-size:11px;letter-spacing:3px;border-bottom:1px solid transparent}
+.kinds button[aria-pressed="true"]{color:#1C1918;border-bottom-color:#B39448}
 /* one row that swipes sideways; part of the next cut shows as a hint */
 .cuts{width:100%;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:4px 0 8px;padding:4px 0}
 .cuts::-webkit-scrollbar{display:none}
@@ -55,7 +59,8 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
   <a class="back" href="./" aria-label="Back to home">‹</a>
   <p class="brand">FLARE TO FLAME</p>
   <h1>My Next Look</h1>
-  <div class="arch"><div class="stage" id="stage" tabindex="0" role="group" aria-label="Haircut picture. Tap or swipe to turn."></div></div>
+  <div class="kinds" id="kinds" role="group" aria-label="Type of look"></div>
+  <div class="arch"><div class="stage" id="stage" tabindex="0" role="group" aria-label="Hair picture. Tap or swipe to turn."></div></div>
   <div class="title" aria-live="polite"><h2 id="name"></h2><p class="line" id="line"></p></div>
   <div class="views" id="views"></div>
   <div class="cuts" id="cuts"></div>
@@ -65,7 +70,7 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
 <script>
 (function(){
   /* Ladies' cuts approved by the owner on 29 Dec 2026. Pictures: each sheet has 4 views across; row = the cut's line in its sheet, rows = lines in that sheet */
-  var A='my-next-look.jpg',B='look-short-layers.jpg',C='look-face-framing.jpg',D='look-butterfly.jpg',F='look-feather.jpg',G='look-lob.jpg',H='look-bob.jpg',I='look-fringe.jpg';
+  var A='my-next-look.jpg',B='look-short-layers.jpg',C='look-face-framing.jpg',D='look-butterfly.jpg',F='look-feather.jpg',G='look-lob.jpg',H='look-bob.jpg',I='look-fringe.jpg',K='look-low-bun.jpg';
   var CUTS=[
     {id:'blunt',img:A,row:0,rows:5,name:'Blunt',line:'Clean, even ends with a bold finish.'},
     {id:'u-cut',img:A,row:1,rows:5,name:'U-cut',line:'A soft curve that falls with ease.'},
@@ -78,11 +83,12 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
     {id:'feather',img:F,row:0,rows:1,name:'Feather',line:'Light, feathery ends with a soft flow.'},
     {id:'lob',img:G,row:0,rows:1,name:'Lob',line:'Shoulder length with easy, soft waves.'},
     {id:'bob',img:H,row:0,rows:1,name:'Bob',line:'Short, sleek and straight with clean ends.'},
-    {id:'fringe',img:I,row:0,rows:1,name:'Fringe',line:'A soft fringe that frames your eyes.'}
+    {id:'fringe',img:I,row:0,rows:1,name:'Fringe',line:'A soft fringe that frames your eyes.'},
+    {id:'low-side-bun',kind:'pooja',img:K,row:0,rows:1,name:'Low side bun',line:'A soft, low bun for long pooja hours.'}
   ];
   /* order: front, her left, back, her right */
   var VIEWS=[['front','Front','front view'],['left','Left','her left side'],['back','Back','back view'],['right','Right','her right side']];
-  var c=0,v=0,x=null;
+  var c=0,v=0,x=null,last={};
   function $(id){return document.getElementById(id);}
   var stage=$('stage'),pics=[];
   VIEWS.forEach(function(view,i){
@@ -100,8 +106,21 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
     b.appendChild(im);b.appendChild(s);
     b.onclick=function(){c=k;v=0;load();};$('cuts').appendChild(b);
   });
+  [['cuts','CUTS'],['pooja','POOJA']].forEach(function(kind){
+    var b=document.createElement('button');b.type='button';b.textContent=kind[1];b.setAttribute('data-kind',kind[0]);
+    b.onclick=function(){
+      if((CUTS[c].kind||'cuts')===kind[0])return;
+      var k=last[kind[0]];
+      if(k===undefined){for(k=0;k<CUTS.length;k++){if((CUTS[k].kind||'cuts')===kind[0])break;}}
+      if(k<CUTS.length){c=k;v=0;load();}
+    };
+    $('kinds').appendChild(b);
+  });
   function load(){
-    var cut=CUTS[c];
+    var cut=CUTS[c],now=cut.kind||'cuts';
+    last[now]=c;
+    Array.prototype.forEach.call($('kinds').children,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-kind')===now);});
+    Array.prototype.forEach.call($('cuts').children,function(b,k){b.style.display=(CUTS[k].kind||'cuts')===now?'':'none';});
     pics.forEach(function(p,i){
       p.style.backgroundImage='url('+cut.img+')';
       p.style.backgroundPositionY=(cut.rows>1?cut.row/(cut.rows-1)*100:0)+'%';

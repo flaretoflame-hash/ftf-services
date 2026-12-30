@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Next Look | Flare to Flame</title>
-<meta name="description" content="See haircuts from the front, sides and back before you choose. Flare to Flame, Luxury Unisex Salon.">
+<meta name="description" content="See haircuts and hair colours from the front, sides and back before you choose. Flare to Flame, Luxury Unisex Salon.">
 <meta name="theme-color" content="#ECEAE7">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1TEYHEVEXD"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-1TEYHEVEXD');</script>
@@ -49,6 +49,11 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
 @media (max-width:380px){.cuts i{width:48px;height:48px}}
 @media (max-width:340px){.cuts i{width:44px;height:44px}}
 .cuts span{font-size:clamp(10px,2.8vw,11px);white-space:nowrap}
+/* colour tab: safety note, and a smaller arch and name to make room */
+.note{width:100%;font-size:12.5px;line-height:1.45;color:#1C1918;padding:6px 6px 0}
+.colour h2{font-size:clamp(34px,10.4vw,44px)}
+.colour .title{min-height:0;padding-top:12px}
+.colour .arch{min-width:190px;width:min(312px,calc(100vw - 66px),calc((100vh - 470px)*.757));width:min(312px,calc(100vw - 66px),calc((100svh - 470px)*.757))}
 .ask{width:100%;max-width:300px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid #B39448;background:linear-gradient(105deg,#B8953F 30%,#E6CF8C 48%,#B8953F 66%) 50% 0/220% 100%;color:#1C1918;text-decoration:none;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:21px;letter-spacing:1px}
 @keyframes shine{0%,60%{background-position:100% 0}100%{background-position:0 0}}
 @media (prefers-reduced-motion:no-preference){.stage i{transition:opacity .35s ease}.ask{animation:shine 6s ease-in-out infinite}}
@@ -62,6 +67,7 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
   <div class="kinds" id="kinds" role="group" aria-label="Type of look"></div>
   <div class="arch"><div class="stage" id="stage" tabindex="0" role="group" aria-label="Hair picture. Tap or swipe to turn."></div></div>
   <div class="title" aria-live="polite"><h2 id="name"></h2><p class="line" id="line"></p></div>
+  <p class="note" id="note" hidden>Hair colour is for 18 and above. Patch test 48 hours before.<br>Your real shade can differ from the picture.</p>
   <div class="views" id="views"></div>
   <div class="cuts" id="cuts"></div>
   <a class="ask" id="ask" target="_blank" rel="noopener">Ask for this look</a>
@@ -86,7 +92,15 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
     {id:'fringe',img:I,row:0,rows:1,name:'Fringe',line:'A soft fringe that frames your eyes.'},
     {id:'low-side-bun',kind:'pooja',img:K,row:0,rows:1,name:'Low side bun',line:'A soft, low bun for long pooja hours.'},
     {id:'soft-waves',kind:'pooja',img:L,row:0,rows:1,name:'Soft waves',line:'Open waves with a graceful side parting.'},
-    {id:'half-up',kind:'pooja',img:M,row:0,rows:1,name:'Half-up',line:'Soft waves pinned back with pearls.'}
+    {id:'half-up',kind:'pooja',img:M,row:0,rows:1,name:'Half-up',line:'Soft waves pinned back with pearls.'},
+    {id:'chocolate',kind:'colour',img:'look-chocolate.jpg',row:0,rows:1,name:'Chocolate brown',tab:'Chocolate',line:'A deep, warm brown with soft shine.'},
+    {id:'caramel',kind:'colour',img:'look-caramel.jpg',row:0,rows:1,name:'Caramel brown',tab:'Caramel',line:'Golden warmth that catches the light.'},
+    {id:'honey',kind:'colour',img:'look-honey.jpg',row:0,rows:1,name:'Honey brown',tab:'Honey',line:'A golden brown with a soft glow.'},
+    {id:'mocha',kind:'colour',img:'look-mocha.jpg',row:0,rows:1,name:'Mocha brown',tab:'Mocha',line:'A soft coffee brown with a gentle finish.'},
+    {id:'espresso',kind:'colour',img:'look-espresso.jpg',row:0,rows:1,name:'Espresso brown',tab:'Espresso',line:'A dark, rich brown with deep gloss.'},
+    {id:'ash',kind:'colour',img:'look-ash.jpg',row:0,rows:1,name:'Ash brown',tab:'Ash',line:'A cool brown with a smoky finish.'},
+    {id:'plum',kind:'colour',img:'look-plum.jpg',row:0,rows:1,name:'Plum',tab:'Plum',line:'A deep purple tone with a bold touch.'},
+    {id:'mahogany',kind:'colour',img:'look-mahogany.jpg',row:0,rows:1,name:'Mahogany',tab:'Mahogany',line:'A rich red-brown with a warm glow.'}
   ];
   /* order: front, her left, back, her right */
   var VIEWS=[['front','Front','front view'],['left','Left','her left side'],['back','Back','back view'],['right','Right','her right side']];
@@ -104,11 +118,11 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
     var im=document.createElement('i');
     im.style.backgroundImage='url('+cut.img+')';
     im.style.backgroundPosition='0 '+((cut.row*1.25+.0625)/(cut.rows*1.25-1)*100)+'%';
-    var s=document.createElement('span');s.textContent=cut.name;
+    var s=document.createElement('span');s.textContent=cut.tab||cut.name;
     b.appendChild(im);b.appendChild(s);
     b.onclick=function(){c=k;v=0;load();};$('cuts').appendChild(b);
   });
-  [['cuts','CUTS'],['pooja','POOJA']].forEach(function(kind){
+  [['cuts','CUTS'],['pooja','POOJA'],['colour','COLOUR']].forEach(function(kind){
     var b=document.createElement('button');b.type='button';b.textContent=kind[1];b.setAttribute('data-kind',kind[0]);
     b.onclick=function(){
       if((CUTS[c].kind||'cuts')===kind[0])return;
@@ -129,7 +143,9 @@ button:focus-visible,a:focus-visible,.stage:focus-visible{outline:2px solid #1C1
       p.setAttribute('aria-label','Model with '+cut.name+', '+VIEWS[i][2]);
     });
     $('name').textContent=cut.name;$('line').textContent=cut.line;
-    $('ask').href='https://wa.me/919718831333?text='+encodeURIComponent('I like the '+cut.name);
+    var colour=now==='colour';
+    document.body.classList.toggle('colour',colour);$('note').hidden=!colour;
+    $('ask').href='https://wa.me/919718831333?text='+encodeURIComponent('I like the '+cut.name+(colour?' hair colour':''));
     Array.prototype.forEach.call($('cuts').children,function(b,k){b.setAttribute('aria-pressed',k===c);});
     var r=$('cuts'),s=r.children[c],l=s.offsetLeft-r.offsetLeft;
     if(l<r.scrollLeft)r.scrollLeft=l;else if(l+s.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=l+s.offsetWidth-r.clientWidth;

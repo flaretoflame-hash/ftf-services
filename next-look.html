@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>नया लुक | Flare to Flame</title>
+<link rel="manifest" href="staff.webmanifest">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{max-width:430px;margin:0 auto;padding:16px;background:#ECEAE7;color:#1C1918;font-family:Jost,system-ui,sans-serif;line-height:1.5}
+[hidden]{display:none!important}
+h1{font-size:24px;font-weight:500;margin-bottom:14px}
+.box{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+label.ck{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+label.ck input{width:24px;height:24px;flex:none;margin-top:2px}
+.en{color:#6A625C;font-size:14px;margin-top:8px}
+.btn{display:block;width:100%;padding:16px;margin-top:12px;border:0;border-radius:99px;background:#B8953F;color:#1C1918;font-family:inherit;font-size:18px;text-align:center;text-decoration:none;cursor:pointer}
+.btn.line{background:#fff;border:1px solid #B8953F}
+.btn[disabled]{opacity:.45}
+#msg{margin-top:12px;font-size:16px}
+img{display:block;width:100%;border-radius:14px;cursor:pointer}
+.n{font-size:20px;margin-top:6px}
+.t{display:inline-block;background:#B8953F;border-radius:99px;font-size:13px;padding:2px 10px;margin-left:8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#full{position:fixed;inset:0;background:#EBEAE6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+#full img,#full video{width:100%;max-height:76vh;object-fit:contain;border-radius:0}
+#full .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #B8953F;background:#fff;font-size:20px}
+#full .v{border:1px solid #B8953F;background:#fff;border-radius:99px;padding:10px 24px;font-size:16px}
+</style>
+</head>
+<body>
+<h1>नया लुक (लेडीज़)</h1>
+
+<section id="ask">
+  <div class="box">फोटो लेने से पहले क्लाइंट से पूछें। 18 से कम हों तो माता-पिता से पूछें।</div>
+  <video id="cam" playsinline muted hidden style="width:100%;border-radius:14px"></video>
+  <button type="button" class="btn" id="take">कैमरा खोलें</button>
+  <p id="msg" role="status"></p>
+</section>
+
+<section id="result" hidden>
+  <h1 id="shape"></h1>
+  <img id="a" alt=""><p class="n"><span id="an"></span><span class="t">सबसे अच्छा</span></p>
+  <div class="g"><div><img id="b" alt=""><p class="n" id="bn"></p></div><div><img id="c" alt=""><p class="n" id="cn"></p></div></div>
+  <button type="button" class="btn" id="showc">क्लाइंट को दिखाएँ</button>
+  <button type="button" class="btn line" id="again">दूसरी फोटो</button>
+  <p id="sent" role="status"></p>
+</section>
+
+<button type="button" class="btn line" id="alerts" hidden>इस फ़ोन पर अलर्ट चालू करें</button>
+<a class="btn line" href="staff.html">वापस</a>
+
+<div id="full" role="dialog" aria-modal="true" hidden>
+  <button type="button" class="x" aria-label="Close">✕</button>
+  <img alt="Selected look">
+  <video playsinline controls hidden></video>
+  <button type="button" class="v">▶ Video</button>
+</div>
+
+<script src="nl-shape.js"></script>
+<script>
+(function () {
+  var API = 'https://ftf-airtable.flaretoflame.workers.dev';
+  var LOOKS = {
+    'long-layers': ['my-next-look.jpg', 4, 5, 'Long layers'],
+    'face-framing': ['look-face-framing.jpg', 0, 1, 'Face-framing'],
+    'butterfly': ['look-butterfly.jpg', 0, 1, 'Butterfly'],
+    'soft-waves': ['look-soft-waves.jpg', 0, 1, 'Soft waves'],
+    'bob': ['look-bob.jpg', 0, 1, 'Bob'],
+    'lob': ['look-lob.jpg', 0, 1, 'Lob']
+  };
+  var SHAPES = {
+    round: ['गोल चेहरा (Round)', ['long-layers', 'face-framing', 'butterfly']],
+    square: ['चौकोर चेहरा (Square)', ['face-framing', 'soft-waves', 'butterfly']],
+    oval: ['अंडाकार चेहरा (Oval)', ['long-layers', 'bob', 'lob']]
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var appt = /^rec[A-Za-z0-9]{14}$/.test(q.get('a') || '') ? q.get('a') : '';
+  var token = ''; try { token = sessionStorage.getItem('ftf_token') || ''; } catch (e) {}
+  var shown = [], at = 0, human = null;
+
+  function crop(key) {
+    var L = LOOKS[key];
+    return new Promise(function (ok, no) {
+      var im = new Image();
+      im.onload = function () {
+        var c = document.createElement('canvas'), w = im.width / 4, h = im.height / L[2];
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, L[1] * h, w, h, 0, 0, w, h);
+        ok(c.toDataURL('image/jpeg', 0.92));
+      };
+      im.onerror = no; im.src = L[0];
+    });
+  }
+  function render(shape) {
+    var s = SHAPES[shape], keys = s[1];
+    return Promise.all(keys.map(crop)).then(function (urls) {
+      $('shape').textContent = s[0];
+      ['a', 'b', 'c'].forEach(function (id, i) { $(id).src = urls[i]; $(id).alt = LOOKS[keys[i]][3]; $(id + 'n').textContent = LOOKS[keys[i]][3]; });
+      shown = keys.map(function (k, i) { return { key: k, src: urls[i] }; });
+      $('ask').hidden = true; $('result').hidden = false; window.scrollTo(0, 0);
+    });
+  }
+
+  var full = $('full'), big = full.querySelector('img'), vid = full.querySelector('video'), x = null, moved = false;
+  function open(i) {
+    at = (i + 3) % 3; vid.pause(); vid.hidden = true; big.hidden = false; big.src = shown[at].src;
+    full.querySelector('.v').hidden = false; full.hidden = false;
+  }
+  ['a', 'b', 'c'].forEach(function (id, i) { $(id).onclick = function () { open(i); }; });
+  $('showc').onclick = function () { open(0); };
+  full.querySelector('.x').onclick = function () { vid.pause(); full.hidden = true; };
+  full.querySelector('.v').onclick = function () {
+    var btn = this;
+    vid.onerror = function () { open(at); btn.hidden = true; };
+    vid.src = 'nl-' + shown[at].key + '.mp4'; vid.hidden = false; big.hidden = true; btn.hidden = true;
+    vid.play().catch(function () {});
+  };
+  big.ontouchstart = function (e) { x = e.touches[0].clientX; moved = false; };
+  big.ontouchend = function (e) {
+    if (x === null) return;
+    var d = e.changedTouches[0].clientX - x; x = null;
+    if (Math.abs(d) > 40) { moved = true; open(at + (d < 0 ? 1 : -1)); }
+  };
+  big.onclick = function (e) { if (moved) { moved = false; return; } open(at + (e.clientX > innerWidth / 2 ? 1 : -1)); };
+
+  /* photo: read on this phone only, never uploaded, never stored */
+  var cam = $('cam'), stream = null;
+  function stopCam() { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; cam.srcObject = null; cam.hidden = true; $('take').textContent = 'कैमरा खोलें'; }
+  function reset() { $('take').disabled = false; stopCam(); }
+  addEventListener('pagehide', stopCam);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stopCam(); });
+  $('take').onclick = function () {
+    if (stream) return shoot();
+    $('msg').textContent = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('msg').textContent = 'इस फ़ोन पर कैमरा नहीं खुलता।'; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })
+      .then(function (s) { stream = s; cam.srcObject = s; cam.hidden = false; $('take').textContent = 'फोटो लें'; return cam.play(); })
+      .catch(function () { stopCam(); $('msg').textContent = 'कैमरा नहीं खुला। कैमरे की अनुमति दें।'; });
+  };
+  $('again').onclick = function () { $('result').hidden = true; $('ask').hidden = false; reset(); $('msg').textContent = ''; $('sent').textContent = ''; };
+  function reader() {
+    if (human) return Promise.resolve(human);
+    return new Promise(function (ok, no) {
+      if (window.Human) return ok();
+      var s = document.createElement('script'); s.src = 'nl-human.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    }).then(function () {
+      var H = window.Human.Human || window.Human.default || window.Human;
+      var h = new H({
+        backend: 'webgl', modelBasePath: 'nl-models/', cacheSensitivity: 0, filter: { enabled: false }, debug: false,
+        face: { enabled: true, detector: { modelPath: 'blazeface.json', maxDetected: 2, rotation: false }, mesh: { enabled: true, modelPath: 'facemesh.json' },
+          iris: { enabled: false }, description: { enabled: false }, emotion: { enabled: false }, antispoof: { enabled: false }, liveness: { enabled: false } },
+        body: { enabled: false }, hand: { enabled: false }, object: { enabled: false }, gesture: { enabled: false }, segmentation: { enabled: false }
+      });
+      return h.load().then(function () { human = h; return h; });
+    });
+  }
+  function shoot() {
+    if (!cam.videoWidth) return;
+    var k = Math.min(1, 960 / Math.max(cam.videoWidth, cam.videoHeight)), canvas = document.createElement('canvas');
+    canvas.width = Math.round(cam.videoWidth * k); canvas.height = Math.round(cam.videoHeight * k);
+    canvas.getContext('2d').drawImage(cam, 0, 0, canvas.width, canvas.height);
+    stopCam(); $('msg').textContent = 'चेहरा पढ़ रहे हैं…'; $('take').disabled = true;
+    reader()
+      .then(function (h) { return h.detect(canvas); })
+      .then(function (res) {
+        var out = window.nlShape.read(res.face, canvas.width);
+        canvas.width = canvas.height = 0;
+        $('take').disabled = false;
+        if (out.retake) { $('msg').textContent = out.retake; return; }
+        if (out.shape === 'unclear') { reset(); $('msg').textContent = 'चेहरे का आकार साफ़ नहीं है। स्टाइलिस्ट खुद तय करें।'; return; }
+        $('msg').textContent = '';
+        return render(out.shape).then(function () { notify(out.shape); });
+      })
+      .catch(function () { $('take').disabled = false; $('msg').textContent = 'फोटो पढ़ी नहीं गई। दोबारा कोशिश करें।'; });
+  };
+
+  /* alert to the assigned stylist: sends only the booking and the face shape */
+  function post(path, body) {
+    return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function notify(shape) {
+    var fail = 'अलर्ट नहीं गया। स्टाइलिस्ट को खुद बताएँ।';
+    if (!appt || !token) { $('sent').textContent = fail; return; }
+    post('/next-look-alert', { sessionToken: token, appointmentId: appt, shape: shape }).then(function (d) {
+      $('sent').textContent = !(d.ok && d.sent) ? fail : d.assigned ? 'स्टाइलिस्ट को अलर्ट भेज दिया ✓' : 'इस बुकिंग पर कोई स्टाइलिस्ट नहीं है। अलर्ट आपके फ़ोन पर आया है।';
+    }).catch(function () { $('sent').textContent = fail; });
+  }
+  function keyBytes(s) {
+    var b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+    return Uint8Array.from(b, function (c) { return c.charCodeAt(0); });
+  }
+  if (token && 'serviceWorker' in navigator && 'PushManager' in window) {
+    $('alerts').hidden = false;
+    $('alerts').onclick = function () {
+      var btn = this;
+      Notification.requestPermission().then(function (p) {
+        if (p !== 'granted') throw new Error('no');
+        return Promise.all([navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }),
+          fetch(API + '/push-key').then(function (r) { return r.json(); })]);
+      }).then(function (v) { return v[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(v[1].key) }); })
+        .then(function (sub) { return post('/push-subscribe', { sessionToken: token, subscription: sub.toJSON() }); })
+        .then(function (d) { if (!d.ok) throw new Error('save'); btn.textContent = 'अलर्ट चालू है ✓'; btn.disabled = true; })
+        .catch(function () { btn.textContent = 'अलर्ट चालू नहीं हुआ। दोबारा दबाएँ'; });
+    };
+  }
+
+  /* opened from the alert: show the three looks, no client details */
+  if (Object.prototype.hasOwnProperty.call(SHAPES, q.get('shape') || '')) render(q.get('shape'));
+})();
+</script>
+</body>
+</html>

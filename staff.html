@@ -23,7 +23,10 @@
       // Belt-and-suspenders: if replay were ever enabled, names/phones stay masked
       integrations: [],
       // Catch all uncaught errors; sample 100% of errors (free tier is plenty)
-      sampleRate: 1.0
+      sampleRate: 1.0,
+      // Never send the login key that some addresses carry.
+      beforeBreadcrumb: function (b) { if (b.data && b.data.url) b.data.url = b.data.url.replace(/sessionToken=[^&]+/, 'sessionToken=hidden'); return b; },
+      beforeSend: function (e) { return JSON.parse(JSON.stringify(e).replace(/sessionToken=[^&"\\]+/g, 'sessionToken=hidden')); }
     });
   }
 </script>
@@ -349,6 +352,7 @@ input::placeholder { color: rgba(250,247,242,0.3); }
 
 .hidden { display: none !important; }
 </style>
+<link rel="manifest" href="staff.webmanifest">
 </head>
 <body>
 <div class="wrap">
@@ -885,6 +889,7 @@ async function loadSchedule(role) {
           '<div class="sched-dur">' + esc(a.duration || 0) + ' मिनट</div>' +
           (a.cardAlert ? '<div class="alert-line">क्लाइंट कार्ड में हाँ: ' + esc(a.cardAlert) + '। शुरू करने से पहले सीनियर को बुलाएँ।</div>' : '') +
           billBtn + recBtns + feedbackBtn(a) +
+          (a.status === 'Booked' || a.status === 'In Progress' ? '<a class="rec-btn" style="display:inline-block;text-decoration:none;" href="next-look.html?a=' + esc(encodeURIComponent(a.appointmentId)) + '">नया लुक</a>' : '') +
         '</div>' +
         '<span class="badge' + (canEdit ? ' tap' : '') + '" data-s="' + esc(a.status) + '" data-id="' + esc(a.appointmentId) + '">' +
           esc(STATUS_HI[a.status] || a.status) +
@@ -1280,6 +1285,7 @@ async function loadLeaderboard() {
 
 /* logout */
 function logout() {
+      if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (r) { return r && r.pushManager && r.pushManager.getSubscription(); }).then(function (x) { if (x) x.unsubscribe(); }).catch(function () {});
   sessionStorage.removeItem('ftf_token');
   sessionStorage.removeItem('ftf_name');
   sessionStorage.removeItem('ftf_id');

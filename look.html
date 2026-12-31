@@ -94,7 +94,7 @@ h1{font-size:28px;margin:0 0 6px}
 .title,.colour .title{position:static;min-height:0;padding:6px 16px 0;text-align:center}
 h2,.colour h2{font-size:34px}
 .line,.colour .line{display:block;font-size:16px}
-.hint{position:absolute;top:8px;right:12px;font-size:11px;letter-spacing:1px;color:#4A433F;background:rgba(255,255,255,.75);border-radius:999px;padding:5px 10px;pointer-events:none}
+.hint{position:absolute;top:52px;right:12px;white-space:nowrap;font-size:11px;letter-spacing:1px;color:#4A433F;background:rgba(255,255,255,.75);border-radius:999px;padding:5px 10px;pointer-events:none}
 .note{padding:2px 16px 0;font-size:12.5px;line-height:1.35}
 .kinds button{color:#5A534E}
 .kinds button[aria-pressed="true"]{color:#F4EBD6}
@@ -119,6 +119,15 @@ h2,.colour h2{font-size:28px}
 .ask{height:46px}
 }
 .all{position:absolute;top:2px;left:10px;height:44px;padding:0 14px;border-radius:999px;border:1px solid #B39448;background:rgba(255,255,255,.85);color:#1C1918;font-size:13px;z-index:2}
+#face{left:auto;right:10px}
+#face[hidden]{display:none}
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.shapes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 10px;border:1px solid rgba(179,148,72,.55);border-radius:16px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;color:#4A433F}
+.shapes button[aria-pressed="true"]{background:#FFF;color:#1C1918;border-color:#B39448;box-shadow:inset 0 0 0 1px #B39448}
+.shapes svg{width:46px;height:56px;fill:none;stroke:#B39448;stroke-width:1.6}
+#groups .ask{display:flex;width:100%;align-items:center;justify-content:center;height:52px;margin:20px 0 0;border-radius:999px;background:#B8953F;color:#1C1918;font-family:'Cormorant Garamond',serif;font-size:21px;letter-spacing:1px;text-decoration:none}
+.grid.pick{flex-wrap:wrap;display:flex;justify-content:center;gap:12px;margin-top:16px}
+.grid.pick button{width:calc((100% - 24px)/2.5)}
 .sheet{position:fixed;inset:0;z-index:9;background:#ECEAE7;overflow-y:auto;padding:0 16px 24px}
 .sheet[hidden]{display:none}
 .sheet>*{max-width:390px;margin-left:auto;margin-right:auto}
@@ -143,6 +152,7 @@ h2,.colour h2{font-size:28px}
   <div class="hero"><div class="stage" id="stage" tabindex="0" role="group" aria-label="Hair picture. Drag to turn."></div>
   <div class="title" aria-live="polite"><h2 id="name"></h2></div>
   <button type="button" class="all" id="all">▦ See all</button>
+  <button type="button" class="all" id="face">Suits my face</button>
   <p class="hint" id="hint" aria-hidden="true">‹ drag to turn ›</p></div>
   <div class="views" id="views"></div>
   <div class="cuts" id="cuts"></div>
@@ -227,6 +237,7 @@ h2,.colour h2{font-size:28px}
     });
     $('name').textContent=cut.name;
     var colour=now==='colour';
+    $('face').hidden=now!=='cuts';
     document.body.classList.toggle('colour',colour);
     $('ask').href='https://wa.me/919718831333?text='+encodeURIComponent('I like the '+cut.name+(colour?' hair colour. I know colour is for 18+ and needs a patch test 48 hours before.':now==='bridal'?' bridal hairstyle.':''));
     Array.prototype.forEach.call($('cuts').children,function(b,k){b.setAttribute('aria-pressed',k===c);});
@@ -263,29 +274,65 @@ h2,.colour h2{font-size:28px}
     colour:[['Warm browns',['chocolate','caramel','honey']],['Soft and dark browns',['mocha','espresso','ash']],['Red and plum',['plum','mahogany']]],
     bridal:[['Bridal styles',['gajra-bun','bridal-curls','side-braid']]]
   };
+  function tile(d,id){
+    CUTS.forEach(function(cut,k){
+      if(cut.id!==id)return;
+      var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',k===c);
+      var im=document.createElement('i');im.style.backgroundImage='url('+cut.img+')';
+      im.style.backgroundPosition='0 '+(cut.rows>1?cut.row/(cut.rows-1)*100:0)+'%';
+      var t=document.createElement('span');t.textContent=cut.tab||cut.name;
+      b.appendChild(im);b.appendChild(t);
+      b.onclick=function(){c=k;v=0;closeSheet();load();};d.appendChild(b);
+    });
+  }
+  /* face shapes and matching looks, from the salon lesson on face shape */
+  var SHAPES=[['Round','<circle cx="23" cy="28" r="21"/>',['long-layers']],
+    ['Square','<rect x="4" y="7" width="38" height="42" rx="9"/>',['face-framing','soft-waves']],
+    ['Oval','<ellipse cx="23" cy="28" rx="18" ry="26"/>',['long-layers','bob']]];
+  function openFace(){
+    $('sheettitle').textContent='Suits my face';
+    $('groups').textContent='';
+    var out=document.createElement('div');out.className='grid pick';out.setAttribute('aria-live','polite');
+    var ask=document.createElement('a');ask.className='ask';ask.target='_blank';ask.rel='noopener';
+    var row=document.createElement('div');row.className='shapes';
+    function draw(face){
+      out.textContent='';
+      var names=[];
+      (face?face[2]:[]).forEach(function(id){
+        tile(out,id);
+        CUTS.forEach(function(cut){if(cut.id===id)names.push(cut.name);});
+      });
+      var msg=face?'My face is '+face[0].toLowerCase()+'. I like: '+names.join(', ')+'. Please help me choose.':'I am not sure of my face shape. Please help me choose a haircut.';
+      ask.href='https://wa.me/919718831333?text='+encodeURIComponent(msg);
+      ask.textContent=face?'Send to my stylist':'Not sure? Ask my stylist';
+    }
+    SHAPES.forEach(function(sh){
+      var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
+      b.innerHTML='<svg viewBox="0 0 46 56" aria-hidden="true">'+sh[1]+'</svg>'+sh[0];
+      b.onclick=function(){
+        Array.prototype.forEach.call(row.children,function(x){x.setAttribute('aria-pressed',x===b);});
+        draw(sh);
+      };
+      row.appendChild(b);
+    });
+    var h=document.createElement('h4');h.textContent='Tap your face shape';
+    $('groups').appendChild(h);$('groups').appendChild(row);$('groups').appendChild(out);$('groups').appendChild(ask);draw(null);
+    showSheet();
+  }
+  function showSheet(){$('sheet').hidden=false;$('sheet').scrollTop=0;history.pushState({sheet:1},'');$('close').focus();}
   function openSheet(){
     var now=CUTS[c].kind||'cuts';
     $('sheettitle').textContent={cuts:'All cuts',pooja:'Pooja styles',colour:'All colours',bridal:'Bridal looks'}[now];
     $('groups').textContent='';
     GROUPS[now].forEach(function(g){
       var h=document.createElement('h4');h.textContent=g[0];var d=document.createElement('div');d.className='grid';
-      g[1].forEach(function(id){
-        CUTS.forEach(function(cut,k){
-          if(cut.id!==id)return;
-          var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',k===c);
-          var im=document.createElement('i');im.style.backgroundImage='url('+cut.img+')';
-          im.style.backgroundPosition='0 '+(cut.rows>1?cut.row/(cut.rows-1)*100:0)+'%';
-          var t=document.createElement('span');t.textContent=cut.tab||cut.name;
-          b.appendChild(im);b.appendChild(t);
-          b.onclick=function(){c=k;v=0;closeSheet();load();};d.appendChild(b);
-        });
-      });
+      g[1].forEach(function(id){tile(d,id);});
       $('groups').appendChild(h);$('groups').appendChild(d);
     });
-    $('sheet').hidden=false;$('sheet').scrollTop=0;history.pushState({sheet:1},'');$('close').focus();
+    showSheet();
   }
   function closeSheet(){if($('sheet').hidden)return;$('sheet').hidden=true;if(history.state&&history.state.sheet)history.back();}
-  $('all').onclick=openSheet;$('close').onclick=closeSheet;
+  $('all').onclick=openSheet;$('face').onclick=openFace;$('close').onclick=closeSheet;
   window.addEventListener('popstate',function(){$('sheet').hidden=true;});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();});
   load();

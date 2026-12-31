@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Next Look | Flare to Flame</title>
-<meta name="description" content="See haircuts and hair colours from the front, sides and back before you choose. Flare to Flame, Luxury Unisex Salon.">
+<meta name="description" content="See haircuts, hair colours and bridal hairstyles from the front, sides and back before you choose. Flare to Flame, Luxury Unisex Salon.">
 <meta name="theme-color" content="#ECEAE7">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1TEYHEVEXD"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-1TEYHEVEXD');</script>
@@ -131,6 +131,7 @@ h2,.colour h2{font-size:28px}
 .grid button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:#1C1918}
 .grid i{width:100%;aspect-ratio:4/5;border-radius:14px;background-repeat:no-repeat;background-size:400% auto;border:1px solid #CFC9C2}
 .grid button[aria-pressed="true"] i{border:2px solid #B39448}
+@media (max-width:340px){.kinds button{letter-spacing:2px;padding-left:2px}}
 </style>
 </head>
 <body>
@@ -179,7 +180,10 @@ h2,.colour h2{font-size:28px}
     {id:'espresso',kind:'colour',img:'look-espresso.jpg',row:0,rows:1,name:'Espresso brown',tab:'Espresso',line:'A dark, rich brown with deep gloss.'},
     {id:'ash',kind:'colour',img:'look-ash.jpg',row:0,rows:1,name:'Ash brown',tab:'Ash',line:'A cool brown with a smoky finish.'},
     {id:'plum',kind:'colour',img:'look-plum.jpg',row:0,rows:1,name:'Plum',tab:'Plum',line:'A deep purple tone with a bold touch.'},
-    {id:'mahogany',kind:'colour',img:'look-mahogany.jpg',row:0,rows:1,name:'Mahogany',tab:'Mahogany',line:'A rich red-brown with a warm glow.'}
+    {id:'mahogany',kind:'colour',img:'look-mahogany.jpg',row:0,rows:1,name:'Mahogany',tab:'Mahogany',line:'A rich red-brown with a warm glow.'},
+    {id:'gajra-bun',kind:'bridal',img:'look-bridal-gajra.jpg',row:0,rows:1,name:'Gajra bun'},
+    {id:'bridal-curls',kind:'bridal',img:'look-bridal-curls.jpg',row:0,rows:1,name:'Soft curls'},
+    {id:'side-braid',kind:'bridal',img:'look-bridal-braid.jpg',row:0,rows:1,name:'Side braid'}
   ];
   /* order: front, her left, back, her right */
   var VIEWS=[['front','Front','front view'],['left','Left','her left side'],['back','Back','back view'],['right','Right','her right side']];
@@ -201,7 +205,7 @@ h2,.colour h2{font-size:28px}
     b.appendChild(im);b.appendChild(s);
     b.onclick=function(){c=k;v=0;load();};$('cuts').appendChild(b);
   });
-  [['cuts','CUTS'],['pooja','POOJA'],['colour','COLOUR']].forEach(function(kind){
+  [['cuts','CUTS'],['pooja','POOJA'],['colour','COLOUR'],['bridal','BRIDAL']].forEach(function(kind){
     var b=document.createElement('button');b.type='button';b.textContent=kind[1];b.setAttribute('data-kind',kind[0]);
     b.onclick=function(){
       if((CUTS[c].kind||'cuts')===kind[0])return;
@@ -224,7 +228,7 @@ h2,.colour h2{font-size:28px}
     $('name').textContent=cut.name;
     var colour=now==='colour';
     document.body.classList.toggle('colour',colour);
-    $('ask').href='https://wa.me/919718831333?text='+encodeURIComponent('I like the '+cut.name+(colour?' hair colour. I know colour is for 18+ and needs a patch test 48 hours before.':''));
+    $('ask').href='https://wa.me/919718831333?text='+encodeURIComponent('I like the '+cut.name+(colour?' hair colour. I know colour is for 18+ and needs a patch test 48 hours before.':now==='bridal'?' bridal hairstyle.':''));
     Array.prototype.forEach.call($('cuts').children,function(b,k){b.setAttribute('aria-pressed',k===c);});
     var r=$('cuts'),s=r.children[c],l=s.offsetLeft-r.offsetLeft;
     if(l<r.scrollLeft)r.scrollLeft=l;else if(l+s.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=l+s.offsetWidth-r.clientWidth+32;
@@ -256,11 +260,12 @@ h2,.colour h2{font-size:28px}
   var GROUPS={
     cuts:[['Short',['bob','short-layers','lob']],['Layers',['layers','long-layers','face-framing','butterfly','feather']],['Shape of ends',['blunt','u-cut','v-cut']],['Front',['fringe']]],
     pooja:[['Pooja styles',['low-side-bun','soft-waves','half-up']]],
-    colour:[['Warm browns',['chocolate','caramel','honey']],['Soft and dark browns',['mocha','espresso','ash']],['Red and plum',['plum','mahogany']]]
+    colour:[['Warm browns',['chocolate','caramel','honey']],['Soft and dark browns',['mocha','espresso','ash']],['Red and plum',['plum','mahogany']]],
+    bridal:[['Bridal styles',['gajra-bun','bridal-curls','side-braid']]]
   };
   function openSheet(){
     var now=CUTS[c].kind||'cuts';
-    $('sheettitle').textContent={cuts:'All cuts',pooja:'Pooja styles',colour:'All colours'}[now];
+    $('sheettitle').textContent={cuts:'All cuts',pooja:'Pooja styles',colour:'All colours',bridal:'Bridal looks'}[now];
     $('groups').textContent='';
     GROUPS[now].forEach(function(g){
       var h=document.createElement('h4');h.textContent=g[0];var d=document.createElement('div');d.className='grid';
